@@ -146,6 +146,13 @@ These are not style advice. Each one is the residue of a rejected film.
   yourself; listen to the voice (first and last cue minimum). Contact sheet =
   composition and rhythm; centring, type size and contrast are **measured on real
   frames**. A 1916px thumbnail made one session read a dark plate as a light one.
+- **Series work reuses the shared tooling (standing order, 2026-10-24).** A
+  multi-episode series (e.g. `samples/dynsys-01..09`) keeps its narration brief,
+  refit/audit/mirror scripts and the series plan in `samples/_shared/` and each
+  project's `work/`.  Read `samples/_shared/dynsys_brief.md` before writing any
+  narration for the series; retime with `refit_episode.py`, verify with
+  `audit_episodes.py`, mirror the English edition with `sync_en_edition.py` --
+  do not reimplement them per session.
 - **Every film opens with the brand intro (standing order, 2026-10-24).** `vs
   deliver` prepends `assets/brand/andy_intro_4k.mp4` by default: six seconds,
   handwritten "Andy" (Allura) written on along the glyph skeleton over near-black,
