@@ -1,0 +1,176 @@
+# 经验教训 (lesson cards)
+- [2026-10-21] 缺陷 → 字幕第三行超22字  _(来源: samples/_smoke)_
+- [2026-10-21] 缺陷 → 公式与字幕间距不足140px  _(来源: samples/_smoke)_
+- [2026-10-21] 缺陷 → FontBook逐字形回退run合并失败导致中文标点(,。、)渲染为('°)——已修_FontBook._Face加字体缓存  _(来源: samples/euler)_
+- [2026-10-21] FontBook 的 _Face.font() 必须缓存字体对象，否则 runs() 的 run 合并失效、逐字形 getlength 步进与真实 advance 不符，中文标点会重叠成错误字形。这是字幕/正文质量的头号杀手。  _(来源: samples/euler)_
+- [2026-10-21] 缺陷 → 颗粒把 midnight 画面推到 8.5Mbps(68MB/64s)  _(来源: euler)_
+- [2026-10-21] 缺陷 → 明暗加权后同强度约一半成本  _(来源: euler)_
+- [2026-10-21] 缺陷 → 白字落在 paper 画面：采样带亮度 232，对比 1.31:1，完全不可读  _(来源: lost-piece)_
+- [2026-10-21] 缺陷 → 未声明 PALETTE_NAME 时 palette_name_of 默认 midnight  _(来源: lost-piece)_
+- [2026-10-21] 缺陷 → 公式里放中文让 TeX 静默失败(No pages of output)  _(来源: linear-det)_
+- [2026-10-21] 缺陷 → mixed 标签里 TeX 视觉尺寸比汉字小 40%(600dpi 墨盒实测 83px 中字母仅 50px)  _(来源: linear-det)_
+- [2026-10-21] 缺陷 → DPI 未声明导致 gdigrab 裁出 340x542 而不是 1500x860  _(来源: calc-demo)_
+- [2026-10-21] 缺陷 → zoomify 里 Image 未导入直接 NameError  _(来源: calc-demo)_
+- [2026-10-21] 缺陷 → 推镜落在 cx=0.30 只拍到空的显示框  _(来源: calc-demo)_
+- [2026-10-21] 缺陷 → scaffold 的产线名 W1..W4 与 router/vs.py 的 math..explainer 不一致，项目拿到错调色板与错配音风格  _(来源: msg-read-receipt)_
+- [2026-10-21] 字幕能不能读要靠量画面决定，不靠场景声明了什么调色板：render 现在采样字幕带亮度算 WCAG 对比，低于 4.5:1 自动换墨并打印警告  _(来源: vslib.enforce_subtitle_contrast)_
+- [2026-10-21] 胶片颗粒要按明暗加权：亮面几乎不吃颗粒，实测量 0.016 在 paper 画面从 18.8Mbps 降到 2.9Mbps，同时不再像脏点  _(来源: motion.grain)_
+- [2026-10-21] 公式里不要放中文：TeX 的中文要 xelatex+xeCJK 且和画面不是同一张字面。中英混排用 vslib.formula_line，latex.py 现在直接拒绝含汉字的公式并给出 remedy  _(来源: latex.py)_
+- [2026-10-21] 混排一行的公式要按 **em（正文尺寸）** 缩放，不是按裁剪盒：dvipng 的 tight box 是内容的属性（`x` 39px、`\dfrac{1}{n}` 168px），按盒缩放会让同一行里各 span 的字母大小不一致（实测 4.29:1）。**缩放系数分两档**：画布展示式 `formula_line(math_scale=1.25)`，字幕内联式 `CAP_MATH_SCALE=1.0`——字幕里公式必须与同行汉字同号，实测 1.25 时 `$|\det A|$` 墨高 161px 而旁边汉字只有 120px，整行在句子中间突然变高  _(来源: vslib._math_sprite / CAP_MATH_SCALE)_
+- [2026-10-21] loudnorm 二遍不能传 measured_offset（ffmpeg 9 无此选项，直接 Option not found 让整条音频链崩），只有 print_format 的 JSON 里才出现 target_offset  _(来源: mix.loudnorm_two_pass)_
+- [2026-10-21] 任何 subprocess 调 ffmpeg 都要过 vslib._exe：本机 ffmpeg 在 WinGet Links 里，PATH 不一定有；混音链跑到底才崩就是这种不一致的代价  _(来源: mix.py screenrec.py)_
+- [2026-10-21] 录屏线：先声明 DPI awareness 再谈矩形。gdigrab 与 SetCursorPos 用物理像素，未声明的进程拿到的是缩放后的虚拟值，裁剪整体错位  _(来源: screenrec._dpi_aware)_
+- [2026-10-21] 录屏线只操作自己打开的窗口：notepad 会恢复用户上次会话，我开的记事本里可能是别人的粘贴板。优先无状态目标，录前打印标题与矩形  _(来源: workflows/software-demo.md)_
+- [2026-10-21] 推镜要落在被读的元素上：计算器数字右对齐 cx 约 0.66，推到画面中央只会拍到空显示框  _(来源: samples/calc-demo/zooms.json)_
+- [2026-10-21] 口播断句：短子句前不要插呼吸逗号（向量 F 等于 被逗号劈开就像机器在念）；阈值是子句累计 10 字  _(来源: mathspeech._assemble)_
+- [2026-10-21] hat 一律读「帽」不读「的估计」：基底向量的帽子是名字的一部分，统计学的估计只能靠 say 手写；imath/jmath 要映射回 i/j  _(来源: mathspeech)_
+- [2026-10-21] 产线名只能有一套拼法：router 用 math/academic/demo/story/explainer，scaffold 曾经用 W1..W4，结果项目静默拿到错调色板和错配音风格  _(来源: scaffold.LINES)_
+- [2026-10-21] 文档里的命令必须能在代码里跑到：SKILL.md 曾写 rsi bump/show，engine.py 只有 snapshot/report；照文档敲命令的 agent 一定失败  _(来源: skill/video-studio/SKILL.md)_
+- [2026-10-21] samples 目录只留通过验收的成品：vs prune 默认列出不删，--apply 才删；调试图留在成品旁边就会被下一个 agent 当参考帧抄走  _(来源: core/prune.py)_
+- [2026-10-21] ebur128 的 I: -70.0 LUFS 是空窗占位值：正则必须只吃 Summary: 之后的块，否则响度门把实测 -17.6 报成 -70，整条链被假失败淹没  _(来源: core/videogate.measure_loudness)_
+- [2026-10-21] 安全区门不能量绝对亮度：奶油底板上整条字幕带 460800px 全超标，而真正伸进带里的 798px 画面看不见。改成与带内中位数比，并按产线分岔：声明 content_bboxes 的硬门，画面即布景的线量字幕合成后对比度  _(来源: core/preflight)_
+- [2026-10-21] 包装器默认值必须等于真实布局：vs render/mix 的默认 scene_timings.json/meta.json/video.mp4 与 scaffold 写的 work/timing.py、voice/meta.json 不一致，照文档敲命令必崩。resolve_input 找不到就打印候选列表并以 2 退出  _(来源: bin/vs.py)_
+- [2026-10-21] 可选输入要么省略 flag，要么先 is_file 检查，绝不传 Path('NONE') 占位串：下游 .exists() 判 False 会静默丢掉整条旁白，判 True 才报错  _(来源: bin/vs.py)_
+- [2026-10-21] 改了 spec.json 必须重跑 vs timeline：timing.py 是生成物，不重跑则画面按旧时长渲染，旁白比画面长的那句被腰斩（linear-det 实测 57s 旁白 / 53s 画面）  _(来源: references/pipeline.md)_
+- [2026-10-21] 分辨率只能有一套单位：设计像素。场景写设计数、引擎按 SCALE 换算到输出，混用等于把 1080p 构图贴在 4K 画布左上角；所以画图层必须 vslib.draw(layer)，content_bboxes 继续返回设计像素  _(来源: core/vslib.py)_
+- [2026-10-21] 「4K」必须是原生而不是拉伸：实测同场景 scale1/scale2 渲染，把 4K 缩回 1080p 后 95% 像素与设计空间渲染完全相同，而把 1080p 放大到 4K 的字形边缘过渡宽 2.3px（原生 0.1px，软 23 倍）——这就是判据  _(来源: work/)_
+- [2026-10-21] 码率帽要按像素数缩放：1080p 的 12M 上限会把 4K 挤回 1080p 的清晰度；render.rate_cap 与 videogate 的码率下限都按 w*h/1080p 折算  _(来源: core/render.py)_
+- [2026-10-21] 录屏线不假 4K：本机桌面只有 2940x1846，screenrec 过去把所有抓取强行压到 1920x1080（丢掉读菜单需要的像素），现在默认保留原始抓取尺寸、推镜在原始像素上裁  _(来源: core/screenrec.py)_
+- [2026-10-21] --project . 在工程目录里必须指本目录：proj_dir 先对 SAMPLES 解析相对路径，导致工程内每条命令都指向 samples/ 再报缺文件  _(来源: bin/vs.py)_
+- [2026-10-21] 缺陷 → 旁白 57s 比画面 53s 长，最后一句被腰斩（改 spec 后没重跑 timeline）  _(来源: linear-det)_
+- [2026-10-21] 缺陷 → scale 场景第 9 秒字幕在讲两行成比例，画面却还在缩放到 0.51（字幕与画面错配）  _(来源: linear-det)_
+- [2026-10-21] 缺陷 → cover 标题墨顶 y≈19 被画布上沿切掉，推镜只会更低  _(来源: linear-det)_
+- [2026-10-21] 缺陷 → 最后一条字幕结束时间正好等于片长 52.0s，尾巴被切（videogate V2 抓到）  _(来源: msg-read-receipt)_
+- [2026-10-21] 音乐床的响度要相对人声定，不能只按绝对 RMS：五条片子同一套配置量出来床在 -42 到 -23 dBFS 之间，有的听不见有的盖过旁白。现在 mix 先建人声、量它的 RMS，再把床定在人声下方 10 dB  _(来源: core/mix.py)_
+- [2026-10-21] 闪避包络的增益必须以 1.0=不压为基准：旧常量 0.16/0.21/0.26/0.30 让「未闪避」的床也被乘 0.26（-11.7dB），归一化目标根本到不了听众耳朵里  _(来源: core/mix.envelope)_
+- [2026-10-21] 量床要用调度后的窗口：.srt 写的是文本窗口，真实音频在 start+onset 到 start+tail，按 srt 取「间隙」会把人声当音乐量（linear-det 误报床只低 1.7dB）  _(来源: core/videogate)_
+- [2026-10-21] 床的采样窗口要避开预闪避与释放：包络在台词前 0.5s 就开始压、句后 0.8s 才放开，间隙中段才是真实床电平  _(来源: core/videogate)_
+- [2026-10-21] 录屏线的窗口必须停在字幕带上方（设计 y=820）：place 底边 930 会把「依次敲…等号」那句压在 = 键上，演示线的主角是被操作的键，加底板救不回来  _(来源: workflows/software-demo.md)_
+- [2026-10-21] 文字在容器里居中必须量墨盒(ink)不是 em 框：拿字体度量算精灵矩形(size*1.75)再居中，字偏高约 0.35x字号，实测 9/9 个调用点偏 12.5-44.5 设计像素。引擎已给出 FontBook.ink / text_sprite / hug / blit / ink_anchor，容器按墨建、标签按墨放。  _(来源: aesthetic-audit-2026-10-21)_
+- [2026-10-21] 锚点原点必须自洽：用 anchor=lt 量出的墨盒偏移去修正 anchor=m 的绘制点会造成双重偏移（字幕板修完仍偏 25px）。正确做法是把竖直锚一律换算成 lt 再画，t/m/b 分别减 ib[1]/(ib[1]+ib[3])/2/ib[3]。  _(来源: aesthetic-audit-2026-10-21)_
+- [2026-10-21] 门的几何启发式要用真数据校准：layoutcheck 第一版把 22 个多行卡片误判为容器未贴合，原因是拿单行标签去比整张卡；改成只判独占该容器的标签后误报归零，同时仍能抓到 660x150 气泡装三个字那种真缺陷。  _(来源: aesthetic-audit-2026-10-21)_
+- [2026-10-21] 不可靠的检查器比没有检查器更糟：按面板填充色做的像素探针因参考色假设错误给出了假 PASS，已删除；检查器只记录场景真实算出的几何(layoutcheck)，不猜像素。  _(来源: aesthetic-audit-2026-10-21)_
+- [2026-10-21] 同一份数据有两个格式时，读错就崩：root 的 narration_cues.json 是脚本窗口(无 onset/tail)，work/ 里的才是调度器测量窗口。vs render --project 现在优先取 work/ 那份，缺失时退回并明确警告，而不是 KeyError。  _(来源: aesthetic-audit-2026-10-21)_
+- [2026-10-21] 不要在脚本运行期间编辑它：sh 按字节偏移重读文件，正在并行的 4 条重渲 lane 里 2 条因中途改 rerender.sh 死于语法错误。要改先 cp 一份冻结副本再跑。  _(来源: aesthetic-audit-2026-10-21)_
+- [2026-10-21] 样例自带的 run_pipeline.sh 曾引用已改名的模块(${NAME}_explainer.py)，下一个 agent 照着跑必失败；样例脚本要与 scaffold 模板一起再生成，路径差异用显式参数写清楚。  _(来源: aesthetic-audit-2026-10-21)_
+- [2026-10-21] 容器必须贴合内容：聊天气泡就该是那条消息的大小，面板宽=标签+间距+公式+四边等距内边距(hug)；固定矩形里摆三个字读起来是没填完的表单字段。  _(来源: aesthetic-audit-2026-10-21)_
+- [2026-10-21] 列表共享边界：一排 chip 取同一宽度(hug min_w)，两栏各自左对齐到同一条 x 再用最宽行把整块居中；逐行各自居中会让左边界成锯齿。成对面板取较宽者。  _(来源: aesthetic-audit-2026-10-21)_
+- [2026-10-21] 短中文字幕不该拆两行：wrap_text 曾把每条 CJK 字幕强制平衡成两行，短字幕变成半空的双行板；现在能一行就一行，两行才在合法禁则点重排，拉丁词作为原子单位(iPhone 不再断成 iPho/ne)。  _(来源: aesthetic-audit-2026-10-21)_
+- [2026-10-22] F3 光学居中门对『直接用引擎原语』的场景是瞎的：scaffold 教的正是 text_sprite+hug+panel+blit，而 layoutcheck 只包装 put/reveal/text_img —— en-derivative 首跑报 0 labels checked，包装 blit/blit_ink 后同一场景报 36。门必须覆盖它自己推荐的那条写法。  _(来源: campaign/en-derivative)_
+- [2026-10-22] 口播文本的语言必须与字幕语言一致：mathspeech 把英文公式念成 'x to the 2，and ask'（全角逗号混进英文），并且只要公式后面跟着字母就插换气 —— 'distance h，away' 把名词短语拦腰砍断。换气只在从句开头插入（正向词表），逗号按语言选字形。  _(来源: campaign/en-derivative)_
+- [2026-10-22] Cam() 保持宽高比并居中：屏幕矩形比数据窗口宽，图就会在自己的框里漂着、两侧留大片空白。构图时 PLOT 矩形宽高比必须贴近 VIEW 数据宽高比（本例 500x700 对 2.36x4.72）。  _(来源: campaign/en-derivative)_
+- [2026-10-22] 口播实测：本机 Qwen3-TTS 每条起音 onset 稳定在 0.09~0.13s（云端 mp3 的静音头长短不一），6 条整集 27s（含加载），batch=4 显存峰值 4.79 GiB —— 与本机 TTS Web 服务共存不冲突。bounds 门因此量到的时序更干净。  _(来源: campaign/en-derivative)_
+- [2026-10-22] mathspeech 已知未修（英文/中文口播）：f'(x) 的撇号、\circ 在复合时被念成 degrees、嵌套上标 e^{-x^2} 中文念成「次方 次方」、P(A|B) 的条件竖线被拆坏。复现输入即这四条。  _(来源: campaign/en-derivative)_
+- [2026-10-22] 英文字幕单词全部粘连（'andaskhowfastthecurve'）：_text_tokens 只在 CJK 字符后补空格 token，拉丁词之间的空格被丢掉。五条中文样品永远不会触发——中文没有词间空格。首个拉丁语项目才暴露。教训：新语言/新脚本本身就是一类功能，必须作为独立用例跑，不能算『中文项目的英文版』。  _(来源: campaign/en-derivative)_
+- [2026-10-22] CRF 编码下『最低码率门』用错了仪器：en-derivative 4K30 成片 0.81 Mbps 被判『字会糊』，但同一合成画面 CRF18 vs CRF6 实测 min 53.1 dB / median 57.2 dB PSNR-Y（透明）。真正的保护在编码链：场景中间层改 yuv444p+CRF10，交付层单次 4:2:0 + aq-mode=3。  _(来源: campaign/en-derivative)_
+- [2026-10-22] vs 包装器的 --project 与相对 --out/--cues 会二次拼接： 变成 .../work/campaign/X/work/campaign/X/work/final.mp4 才报不存在。同一坑在 render --cues 与 mix --out 各踩一次；且  会吞掉退出码，让失败的门看起来像通过。  _(来源: campaign/en-derivative)_
+- [2026-10-22] motion.breathe() 默认 period=5.2s = 0.192 Hz，正落在 Apple HIG 警告的『人对 ~0.2 Hz 持续往复特别敏感』区间。已写入 aesthetics/motion.md §11：背景呼吸要么 ≥8s，要么别做成往复。  _(来源: aesthetics)_
+- [2026-10-22] config.json 的 subtitle.size_zh 是死参数：SubStyle.line() 用硬编码 54/56、60/58、50/52 覆盖了它。任何走 --line 的渲染都不看配置。两个真源，其中一个静默获胜 —— 改标准时必须先合并这两处。  _(来源: subgate)_
+- [2026-10-22] 字幕墨迹高度实测 4.6–5.1% 画面高，广播标准（BBC：字号≈容器高 1/16，行高 7–8%）下限 5.5% —— 五条已发布样片的每一条字幕全部低于下限。这不是排版重排能解决的，是字号本身偏小一档。  _(来源: subgate)_
+- [2026-10-22] 旧的字幕速率上限 12 字/秒从来不是约束：实测本机/云端 TTS 念出来是 3.5–6.7 字/秒，真正卡住可读性的是『窗口』（行长与行数）。收紧标准要收字符数与行宽，收字/秒是空门。  _(来源: subgate)_
+- [2026-10-22] 字幕卡之间的 0.30s 黑闪是引擎级的系统性缺陷：调度留 GAP=0.6s 而卡片只多挂 0.30s，所以每一条片的每一个边界都在闪（新项目实测 9 条里 6 条）。修在 vslib.cue_windows：同场景内空档短于 0.40s 就把前一张卡顶到下一条的起点（连续读），跨切点绝不续挂（那是 straddle）。  _(来源: campaign/i-rotation)_
+- [2026-10-22] 一条字幕窗口的算法在 render/mix/framesheet/subgate 里各写了一遍（都是 start + (tail-onset) + 0.30）。四份副本意味着门可以量一个渲染器根本不产出的窗口。现在只有 vslib.cue_window/cue_windows 一处，四个调用点全部改为读它。  _(来源: core/render.py)_
+- [2026-10-22] config.json 的字幕块只在 render.py 里生效，mix/framesheet/preflight 用 SubStyle.line 预设——同一部片两种字幕几何，质检门量的还是没出厂的那种。几何改由 SubStyle.line() 落地一次，且 config 只保留全局几何（max_w/bottom/line_gap/fade），字号归产线预设（demo 的 body 字面比 prose 矮，同样墨高要多两号）。  _(来源: core/vslib.py)_
+- [2026-10-22] 字幕字号要按**画面上的墨高**定，不是按口味：54px 实测墨高 4.6-5.1%（低于 5.5% 下沿，每条出厂字幕都不合格），64/62 实测 5.88%/6.06%；含分式的 cue 天然到 7.4%，所以墨高上限按有无公式分成 6.6% / 8.0%，否则门会惩罚排好的分式、放过失控的展示式。可复跑 work/audit/caption_probe.py。  _(来源: work/audit/caption_probe.py)_
+- [2026-10-22] 口播公式的读法错到能改变句义：\circ 一律读「度」（f ∘ g 成了 f 度 g）、P(A|B) 的条件竖线被当成逗号整条丢掉、f'(x) 的撇号原样吐出一个 ' 字符、嵌套上标念成「次方 次方」、英文 (x) = 2x 里多插一个 times。六条都进了 test_mathspeech 的表，注释里写着错的输出，防止被简化回去。  _(来源: core/mathspeech.py)_
+- [2026-10-22] 门不能只会哭狼：把 BBC「间隙至少 1 秒」这条直播字幕写作律令拿来判一条把卡片贴在实测配音上的流水线，euler 10 条里 5 条被判违规而全是真停顿。规则的适用前提要先问：这条产线的空档就是静音本身，真正的缺陷只有「闪一下又回来」。  _(来源: core/subgate.py)_
+- [2026-10-22] 缺陷 → cue 之间 0.30s 黑闪（9 条里 6 条，bounds/gap 门实测）  _(来源: i-rotation)_
+- [2026-10-22] 缺陷 → 3 条 cue 的口播长度 7.7-10.2s 使卡片停留超过 7s（含公式的句子必须拆成两条 cue）  _(来源: i-rotation)_
+- [2026-10-22] 缺陷 → 预渲染字号 54px 实测墨高 4.95%，低于 5.5% 下沿  _(来源: i-rotation)_
+- [2026-10-22] TeX 图元是按墨裁剪的，没有 side bearing：字幕里「记作 $。」的句号直接贴上斜体 i，屏幕上读成 i°（在 4K 成片上亲眼看到）。现在 _token_width/_paint_line 给每个 tex token 左右各 7 设计像素的呼吸位，宽度计入 token 本身，所以换行、行宽、粘贴三者一致。  _(来源: work/campaign/i-rotation)_
+- [2026-10-22] 每行 16 字（中）/37 字符（西）必须由 wrap_text 执行，不能只写在门里：1306px 的幅宽在 64px 字号下装得下 20 个汉字，于是一条 21 字的 cue 完美通过 width 却根本没法一眼读完。标准落在引擎里，门才有意义；否则门只是在给作者打分。  _(来源: core/vslib.py)_
+- [2026-10-22] 像素门量到的墨高比引擎自己做的卡片矮 0.3%（半透明底板 + 抗锯齿边缘过不了阈值），足以把一条完全达标的 cue 判死（i-rotation cue 5：卡片 5.74%，帧上 5.40%）。所以审美阈值判在**声明的卡片**上（无阈值偏差），帧只用来判**保真**（实测 vs 声明 ±15%）——顺手还能抓住 1080 卡片贴 4K 画布这类事故。  _(来源: core/subgate.py)_
+- [2026-10-22] retime 用 old[k] 比较新旧节拍，遇到刚被拆分的 cue（表里没有这个 index）直接 KeyError 崩掉整条 lane。拆句正是字幕预算门给出的修复建议，等于门一建议、流水线就崩。现在缺的键报「new beat」。  _(来源: core/retime.py)_
+- [2026-10-22] 工序顺序错了会量到昨天的数据：preflight 排在 bounds/retime/timeline 之前，重跑时它量的是上一次配音留下的 cue 文件，报了两个已经不存在的 dwell 违规。subgate 现在用 mtime 对比 voice/meta.json 与 bounds.json，判 stale 并直接说「重跑 vs timeline」。  _(来源: work/campaign/vs_run.sh)_
+- [2026-10-22] 产线名大小写不统一就是静默降级：两个出厂样品 spec 里写 STORY/ACADEMIC，subgate 逐字比较不匹配 → 悄悄用 academic 预设去量故事线字幕；vs_run.sh 的 sed 只认小写 → --line 传空。现在读取处 lower()，样品的 spec 也改成小写。  _(来源: core/subgate.py)_
+- [2026-10-22] 顿号/逗号「飞了」的真因不是字体回退，是**逐 token 垂直锚点**：Pillow 的 top/bottom 锚按**该字符串自己的**盒子算，所以单独画的 '，' 被钉在行顶，而同一句里的它稳稳落在基线。字幕含 $...$ 时才会逐 token 画，所以只有数学 cue 出这个缺陷（实测 上，记 的逗号比旁边的汉字高 105px）。修法是**连续文字合并成 run 再画**，并用该 run 的墨框（相对基线锚点量一次、缓存）决定整行的垂直位置；数学图元仍按行光学中线居中。test_typography 的 one centre line 现在量「文字作为一个整体 vs 每个 span」，不再逐词比中心。  _(来源: core/vslib.py)_
+- [2026-10-22] 口播的语言要按整篇判定，不能按单条：一条纯公式 cue 在中文片里被 auto 判成英文，念出「4 over pi times (……)」，中文片中间冒出英文句子。现在由 narration 全篇的汉字/拉丁字母计数定 lang，单条仍可覆盖。  _(来源: fourier-squares)_
+- [2026-10-22] LaTeX 命令名不是词：\cdots 被原样念成 cdots、\pmod 念成 pmod。凡是进了语音的符号都必须两种语言各有一个词，缺一个就是念错误码。  _(来源: fourier-squares)_
+- [2026-10-22] 分组括号要念成词（zh 括号 / en the quantity），闭括号不念；但只作为 postfix 底数的括号要整对删掉——k!(n-k)! 念成「k factorial times the quantity n minus k factorial」会把 factorial 挂到括号外面。  _(来源: fourier-squares)_
+- [2026-10-22] 括号里的项列表不许逐项换气：\left(\sin x+\frac{\sin 3x}{3}+\cdots\right) 曾在每个 加 前插一个逗号，讲述者在每个加号上绊一下，一句 14.5s。换气只用在从句边界，group 内部不用。  _(来源: fourier-squares)_
+- [2026-10-22] 系数并排着积分/求和就是乘，语音必须说：\frac{2}{\pi}\int_0^{\pi} 念成「派 分之 2 0 到 派 积分」是两个量糊在一起；另外积分上下限要有「从」，否则听不出动词。  _(来源: fourier-squares)_
+- [2026-10-22] 本地 TTS 同一句话的时长不可复现：实测同文本同音色 5.12s 与 10.72s（差 2.1 倍）。慢的那条是坏音轨不是坏稿子，所以 tts 对低于语速下限的条目重录最多 --takes 条并取最快的一条。  _(来源: modular-clock)_
+- [2026-10-22] 字幕停留上限要按是否含公式分档：实测散文 cue 语音 2.9–5.4s、单条展示公式 7.4–9.2s、四项级数 14.5s。7s（Netflix）只管散文，公式卡片 9s；再长就必须拆条——一条 cue 念一整段级数不是排版问题而是编辑问题。  _(来源: fourier-squares)_
+- [2026-10-22] 展示公式归画面，字幕说的是它做什么：把 x_{n+1}=x_n-\eta\nabla f 逐符号念一遍要 8.7s，一条 cue 装不下；画布已经把它画在 92px 上，旁白改成讲「梯度朝上，所以往下走一步」。  _(来源: gradient-descent)_
+- [2026-10-22] 画面构图：图形贴左、公式贴右，中间留 30% 空带，读作散乱而不是留白（实测 eigen-shift 前两个场景、i-rotation 全部场景）。左右两簇必须有一个可读的关系（同一中线、或对角呼应），否则把公式挪进图形那一簇。  _(来源: eigen-shift)_
+- [2026-10-22] 画面里的小字在 4K 上不可读：数轴刻度、特征多项式推导这类标签墨高只有画面高度的 1% 上下（i-rotation 刻度、eigen-shift 第 6 场景推导），缩略图里直接糊掉。画面文字（非字幕）墨高下限取 2% 画面高度，低于就是缺陷，由 F3 的标签清单直接判。  _(来源: i-rotation)_
+- [2026-10-22] campaign 的 budget 步原来是 soft：fourier-squares 第 9 条卡片墨高 8.8%（上限 8.0%）却照样报 OK。能在成片上量出来的缺陷必须是门，否则「渲染成功」就等于验收通过。现在 budget 是 hard。  _(来源: fourier-squares)_
+- [2026-10-22] 取最快的一条不够：本地引擎也会念得太快（en-derivative 第 6 条 29 字符 1.65 秒 = 17.6 字/秒，超西文 17 上限）。重取按「离语速带多远」排序，带内为 0，才既能救停顿也能救抢读。  _(来源: en-derivative)_
+- [2026-10-22] \sum_k 没有上限时中文念成「k 到 求和」——介词后面没有落点。只有下标要念「对 k 求和」；上下限齐全才用「从…到…」。  _(来源: fourier-squares)_
+- [2026-10-22] canvas.as_module() 不导出 content_bboxes，故事线的 E 门于是永远走像素回退分支——门看起来过了，其实什么都没判。现在 preflight 明确打印判了什么，并且 math/academic/explainer 缺 content_bboxes 直接 FAIL：静默降级比红灯更危险。  _(来源: paper-boat)_
+- [2026-10-22] 标签相撞的门要按墨盒相交面积判（layoutcheck._clash_pairs，>6% 判 clash），但实测 modular-clock 同余场景那堆「挤」不是墨重叠：最近的两对标签间隙 -1.8px / 42.5px，视觉上的堆叠来自引线+同一象限聚集。所以「区域密度」是另一个还没被量化的指标，别用间隙阈值冒充它——阈值必须来自测量表（work/audit/clash_measure.py）。  _(来源: modular-clock)_
+- [2026-10-22] 文档写了 ink/chalk 两套调色板，引擎里没有；vslib.palette() 还静默退回 midnight——要暗底的项目拿到另一套底，门全绿。现在 palette() 直接 KeyError 并列出现有名字：宁可炸，不要悄悄给错东西。  _(来源: what-is-noise)_
+- [2026-10-22] 非 raw 的模块 docstring 里写 LaTeX：`$T\approx 70/i$` 的 \a 变成 BEL、\t 变成 TAB，字形门报「没有字面覆盖 U+0007」，作者根本不知道是谁写的。脚手架模板改成 r"""，门的报错也点明这个成因。  _(来源: what-is-noise)_
+- [2026-10-22] 别在波次运行中改门：今天给 layoutcheck 加 clash 判定时公式盒子的坐标空间写错了一版（design xy 混 output w/h 再除 scale，等于把标签挪到左上角），同一命令前后给出两种判决，正在跑的 lane 拿到的是不稳定的 PASS。规则：门改动要么在没有 lane 时做，要么先冻结 lane。  _(来源: compound-interest)_
+- [2026-10-22] 故事线会漏「孤儿图元」：paper-boat 的 home.svg 里留了一块 120x150 的浅蓝矩形在右边缘——它是瀑布的残片，但这一镜没有山崖框住它，于是读作渲染错误。所有门都是绿的（对比度、居中、墨高都判不到它）。结论：SVG 逐镜目检不能被门替代；同时记一条自查——每镜的小图元必须被同镜的邻接形状解释。  _(来源: paper-boat)_
+- [2026-10-22] 屏上的每个数字都要由被断言的数据生成：no-free-lunch 初稿手写「其余 0.5」并把 0.75 显示成 0.8，画面自相矛盾；改 fmt() 精确打印 + ROWS 从 ERR_PAR 取数后，layoutcheck 与目检才一致  _(来源: no-free-lunch)_
+- [2026-10-22] content_bboxes() 只看得见你登记的盒子：真值表的 64 个格子矩形最初没 _rec()，越界到 992px 也没报；凡是自己画的几何体都要 _rec(box)  _(来源: no-free-lunch)_
+- [2026-10-22] 画面不能提前回答还没念到的旁白：封面场景放了 cue3 才解释的四个点，观众先看见材料后听见材料；按 cue 拆场景（新增 dots 场景）而不是把两块内容塞进一个场景  _(来源: no-free-lunch)_
+- [2026-10-22] 并发的 4K 渲染通道会因提交内存耗尽被系统杀掉，症状是 render.py 里 proc.stdin.write 抛 OSError [Errno 22]，单独重跑就通过；现在 doctor 报 mem:commit，render 写 ffmpeg stderr 日志并在第二次尝试时限制 -threads  _(来源: campaign)_
+- [2026-10-22] 缺陷 → preflight E: 26 处越界（even 卡片底 974、prior 标签底 845、meaning 卡片底 916 > 820）  _(来源: no-free-lunch)_
+- [2026-10-22] 缺陷 → 画面数字 0.75 被 .1f 印成 0.8 且配文「还停在 0.5」与枚举值矛盾  _(来源: no-free-lunch)_
+- [2026-10-22] 缺陷 → 真值表 64 格未登记进 content_bboxes() 所以越界不可见  _(来源: no-free-lunch)_
+- [2026-10-22] 缺陷 → 封面场景提前展示 cue3 的四个点  _(来源: no-free-lunch)_
+- [2026-10-22] RGB 画布上 fill=(r,g,b,a) 的第四个分量被 Pillow 静默丢弃，「淡化」的辅助线以满权重画出来；vslib 现在有 over(base,col,alpha) 与 ScaledDraw 的 4 元组拒绝门，写法只留一条  _(来源: attention-viz)_
+- [2026-10-22] 收尾的说明卡不能压在淡出到黑的镜头头上：画面暗下去时卡片自己的深色墨先失去对比，卡必须在 fade 开始前退场  _(来源: lantern-river)_
+- [2026-10-22] 缺陷 → 并发 4K 渲染在 free commit 9GB 时被系统杀进程（OSError 22，三条通道同一行）；单独重跑全部通过 -> doctor 新增 mem:commit 门；wave 现在对 doctor 失败重试 4 次；运行时普查发现 conv-step 与 pvalue-meaning 两个已验收成片里 16 处 fill=RGBA 画在 RGB 层上，淡入从未存在  _(来源: campaign-render-env)_
+- [2026-10-22] 新门先量再上：N 门初版把刻度、表格单元、图例、引文全判成「未念出的论断」（30 条里 24 条假阳性），加了句子判据/引文豁免/名牌豁免后 attention-heads 只剩 1 条真问题；顺序判定（premature）依赖 2-gram 重合，永远只做提示不做否决  _(来源: textgate)_
+- [2026-10-22] 门只包装 text_sprite+blit 会漏掉整条数学线：samples/euler 六个场景全部「no text sampled」却报 0 命中，看起来像干净其实是隐形；现在和 layoutcheck 包同一组名字（text_img/txt/label_img + put/reveal/blit_ink），采不到样必须显式判「无证据」  _(来源: euler)_
+- [2026-10-22] 容器还在长的时候不能把居中的字放进去：airplane-taste 的「嗅觉感受器」在面板宽度 anim 到 95% 时出现，layoutcheck 量到 dx=12.1 设计像素。要么等容器 settle（u>0.995）再放字，要么让字跟着容器中心走。  _(来源: airplane-taste)_
+- [2026-10-22] RGB 层没有 alpha：panel(fill=over(col,16)) 画在文字之后会把文字整个盖掉（over() 算出来的是实色）。高亮框必须先画，token/文字后画。airplane/clt 两条线各撞一次。  _(来源: clt-coin-flips)_
+- [2026-10-22] 固定两位小数的 fmt() 会把 0.03125 印成 0.03：二分精确小数（1/(2sqrt n) 那一族）需要“最短可还原十进制”（repr(float) + assert float(s)==v），否则屏上换了一个结论。  _(来源: clt-coin-flips)_
+- [2026-10-22] 改旁白稿之后不能只看 voice/meta.json 存不存在就跳过 tts：airplane-taste 拆 cue（14→16）后 wave.sh 复用旧 meta，retime 报 KeyError: '15'。现在 core/voicecheck.py（vs voicecheck）逐条比对文本，wave.sh 问内容不问存在；retime 也把这个死法换成一句能读的拒绝。  _(来源: airplane-taste)_
+- [2026-10-22] 给 scene.py 打补丁不要走 shell heredoc：引号里的 \t 会先被吃成真 TAB 写进源码，TeX 于是把 \times 画成 “imes”。补丁脚本写成文件，反斜杠用 chr(92) 拼。  _(来源: clt-coin-flips)_
+- [2026-10-22] layoutcheck 的冲突比对必须只看“字”：编译好的公式与普通图元没有文本标签（_text_of 给的是 '?'），拿它们和说明文字比会永远报假冲突——欧拉样片 5 条“重叠”全是公式压注释，而那正是该有的版面。  _(来源: euler)_
+- [2026-10-22] preflight 现在把项目 spec.json 里声明的 frame 和引擎画布对账：欧拉样片在 4K 改造后仍写着 [1920,1080]，规格与产物不一致，谁照规格抄就少一半像素。声明和像素不一致本身就是缺陷，不是文档问题。  _(来源: euler)_
+- [2026-10-22] 拆一条超长 cue 会把它后面所有 cue 的编号往前挪：文本/音色/风格一个字没变，却按编号判定过期。tts 现在按“摘要在任何位置命中”复用旧录音（实测 clt 12→14 条时 13/14 条直接复用，只重做了真正改动的 1 条）。  _(来源: clt-coin-flips)_
+- [2026-10-22] layoutcheck 的 put()/reveal() 包装器把设计像素当输出像素量：场景自己的 put 一律说设计像素（4K 硬规矩），recorder 想输出像素，少乘一次 S() 就让每个标签量到一半的偏移——实测 msg-read-receipt 报 10 条假重叠，而真重叠查不出来。修法：包装器统一 vslib.S(xy) 再交给 recorder，并把「墨迹框换算」收进引擎 vslib.ink_box（airplane-taste/clt-coin-flips/bayes-geometry 三片各自手抄过一遍漏换算的版本）。  _(来源: msg-read-receipt)_
+- [2026-10-22] 录屏线必须区分「能抓屏」和「能驱动桌面」：本机 gdigrab 正常（195200 bytes），但 SetCursorPos 返回 0、SendInput 返回 1 而光标原地不动（实测 (511,406)→请求 (571,436) 后仍是 (511,406)），SetForegroundWindow 也被拒绝——三条 take 全部录成「窗口一动不动」，而所有下游门都放行。修法：screenrec.input_selftest()/focus_checked() 在录音机启动前证明能驱动，play 与 doctor --line demo 都跑它（screen:input 一项）。  _(来源: explorer-shortcuts)_
+- [2026-10-22] TTS 三条一起修：① 音色现在跟着稿子走 —— 英文稿以前照样交给中文音色（language=English 传给模型，嘴还是那张中文嘴），现在 film=en 自动换 en_male_ryan，用户是用耳朵判英文的；② narration_cues.json 的每条可以写 voice，双声部片子（hashtable-o1 面试官/应聘者）第一次不用录两遍再拼，摘要里带 speaker 所以换嘴只让那一条过期；③ vs tts 找不到 narration_cues.json 不再打 x —— 首次配音时它本来就不存在，x 在这个体系里是「这次结果不可信」。  _(来源: base-rate-english)_
+- [2026-10-22] resolve_input 必须先找 work/：retime 把测得的时间轴写在 work/timing.py，根目录那份是脚手架草稿。草稿优先导致 euler 的旁白按草稿钟放置（cue 起点最大差 3.38s，TOTAL 64.0 vs 60.86），字幕按测得钟烧，videogate 把旁白本身当成『音乐床太响』(V3b 2.1dB)。  _(来源: euler)_
+- [2026-10-22] 混排一行必须共用一条基线：Pillow 按各自 em 框顶对齐，x 高度拉丁字母贴着汉字就浮起来（sorting 表头 n 比邻格 h 高 4.3 设计像素）。FontBook.ink/draw 改为按首行 ascent 定基线，test_typography 里新增契约：48 号下拉丁墨底距汉字墨底 9 输出像素(±4)。  _(来源: sorting-lower-bound)_
+- [2026-10-22] 床乐电平要以成片为准：mix 按 stem 算出 -29.9 dBFS 就收工，euler 成片里间隙实测 -24 dBFS（V3b 只差 2.1dB）。现在 mix 用 videogate 同一套窗口量自己的输出，不够就 volume 重 mux（视频流 copy，秒级），最多三次并把每轮数字打进日志。  _(来源: euler)_
+- [2026-10-22] 会淡入的形状不能再用 over()：over 在 alpha=0 时返回底板色，等于用背景色把已经画好的东西擦掉。实测 hashtable-o1 collide 22.3s 第 3 格整个消失、链盒在 alpha 0.02 处留灰影。引擎新增 vslib.fade(base,col,alpha)：alpha 归零返回 None，Pillow 就什么都不画。  _(来源: hashtable-o1)_
+- [2026-10-22] 更正上一条：引擎里那个函数最终叫 vslib.fade_fill(base,col,alpha)（fade 与既有的 fade_alpha 曲线太容易混）。场景里各片保留本地短名 fade()。  _(来源: hashtable-o1)_
+- [2026-10-22] 门必须跑在出厂的那部片子上：`vs preflight --module` 曾经退回引擎默认 30 帧去检一部 spec.json 声明 60 帧的片子（实测打印 '! spec.json declares fps 60, the engine uses 30'）。修复落在 bin/vs.py::cmd_forward —— 没有 --project 时从 --module 旁边的 spec.json 推导 VS_FPS/VS_RENDER_SCALE。  _(来源: wagon-wheel)_
+- [2026-10-22] retime 不能替作者发明 observation_ends：静默按 0 兜底让 wagon-wheel 的 sixty 从 5.8s 塌成 2.6s，结论条永不出现、第三条公式永不编译，而 preflight 仍然 PASS。现在 core/retime.py 缺声明就硬失败，core/preflight.py 的 D 门新增'场景比自己排的动作短'检查（用 motion.watch_windows 收 ramp 的 (t0,t1)）。  _(来源: wagon-wheel)_
+- [2026-10-22] preflight 量的是模块自己的时长，render 切的是 work/timing.py 的时长：32 个项目里 30 个两钟不一致（脚手架约定 obs+0.6）。实测 pvalue-meaning h0 排到 12.66s 而母版 12.52s 切断，最后一颗药丸永远没画完。修复：preflight 一律读 shipped 时钟并在 C 门打印分歧；scaffold 的工序说明写清'出厂时长属于排期，不属于模块'。  _(来源: pvalue-meaning)_
+- [2026-10-22] 不要用缩略接触表判断字幕配色：1916px 的 frames.png 把 euler 的'暗底板+白字'看成'灰底板+黑字'，差点为此改引擎。母版实测底板众色 (64,64,80)、字形 (240,240,224)、WCAG 9.4:1。配色与可读性只能在真帧或 subgate 的像素门上判。  _(来源: euler)_
+- [2026-10-22] 文档里每个数字都要能追溯到代码或出厂实测：motion.md 写 breathe 默认 5.2s（代码 8.5s）、'出场一律 ease（反向）'（ease 是对称 smoothstep，没有反向）、stagger 律没有任何实现（现在补了 M.stagger_plan + test_motion 断言）、subtitle.md §10 声称 preflight 校验 140px 间距（grep 三个门文件为空）。  _(来源: docs-audit)_
+- [2026-10-22] 目检不能只靠接触表：同一个会话里两次被 1916px 的 frames.png 骗到 —— (1) 把 euler 的暗底板+白字读成灰底板+黑字（母版实测底板众色 64,64,80 / 字形 240,240,224 / 9.4:1）；(2) 把 base-rate-english 的英文两行字幕读成左对齐（母版实测每行墨中心与画面中心差 ≤4px @4K）。规则：接触表用来看构图、节奏、配色是否成系统；凡'居中/对比/字号'这类几何与亮度判断，必须在真帧上量（subgate --video、F3、或直接采样像素）。  _(来源: review-method)_
+- [2026-10-22] 本机配音引擎换成 VoxCPM2（Qwen3-TTS 的权重和 .venv 一起删了，约 30.5GB）。三处结构性差异全部落进代码：① 音色不再是 speaker id，而是「参考音频 + 逐字转写」——voices.REFS + local_refs()，缺参考就报错，绝不拿别的嘴冒充（描述式音色跨条只有 0.395，两人同句 0.355，等于每条换人）；② 没有 batch API、没有 instruct：tts_vox_runner.py 逐条 generate，--instruct 这个空转的旗标从 tts.py/vs.py 一起删掉；③ 输出 48kHz（云端 24kHz），归一靠 mix.decode_mono，SKILL.md 里那句『与云端采样率一致』已改。python 路径改成 per-model 字段（.venv-vox），不再全局探测 .venv——那是这次删除之后最容易再踩的坑。  _(来源: vox-migration)_
+- [2026-10-22] 新增 vs voicesim：用 campplus 量『整部片子是不是同一个人』。尺子必须在 .venv-asr 里读（换 venv 绝对分不可比）。地板取实测分布之间的空档：均值 0.60 / 单条 0.50 / 条间 0.70（克隆 0.832、描述 0.395、异人 0.355）。对抗自检：拿英文男声参考去配中文三条 → mean 0.217 FAIL 并点名三条；拿同一演员的情绪条 → 0.753 PASS（与 ruler.json 里『自己跨条 0.751』吻合）。旧片子（meta 里没有 prompt_wav）报 not applicable 返回 0，不让 30 部完工片为一条它们从没按过的规则失败。  _(来源: vox-migration)_
+- [2026-10-22] 缺陷 → vs doctor --all 崩溃 AttributeError a.line（--line 与 --workflow 同 dest，只有不带产线的 --all 会走到）；ttslocal --out 传文件路径被当目录用，产出 <out>/ttslocal_probe.wav  _(来源: voxtest)_
+- [2026-10-22] 缺陷 → preflight F3: slide t=6.98 权重'1'与输入值'-2'共墨 16 设计像素 @ (415,596)——窗口走位时板角数字压在格子中央数字上  _(来源: conv-step)_
+- [2026-10-22] 缺陷 → 门消息把冲突对印成 '1 × -2'(与被检片子的乘号撞车,读成一个叫'1 × -2'的标签)  _(来源: conv-step)_
+- [2026-10-22] 压在其他字上的板要按遮挡把底下的字淡掉,不能靠板的透明度:kernel 板 alpha 0.62 只是把输入值压暗,共墨还在(F3 量到 16 设计像素)。修法是在场景里算格心被窗口盖住的深度(conv-step 的 shelter(),边界两侧各 26 设计像素线性淡出),淡到看不见就不画那个精灵——门看不见墨,眼睛也看不见堆。  _(来源: conv-step)_
+- [2026-10-22] 门的措辞不能借用被检对象自己的记号:layoutcheck 把冲突对印成 f"{a} × {b}",在讲乘法的 conv-step 里成了 labels '1 × -2' overlap——读起来像一个叫'1 × -2'的标签重叠,没人会去查两个数字。改成两条独立引号 + 交点坐标(clash '1' and '-2' share 16 design px² at (415,596))才可行动。  _(来源: conv-step)_
+- [2026-10-22] voicesim 之前对『meta 里没有参考音频』的片子一律 not applicable 直接返回 0——Vox 迁移之后这是一个洞：改一条旁白只会重做那一条，新那条出自另一台机器（旧片是 qwen3-tts-1.7b/Serena，新的是 VoxCPM2 克隆），而唯一能看见换人的 campplus 打分恰好被 not applicable 跳过。现在先跑『一条片子只许一个 (engine, model)』的一致性检查，在任何 not applicable 之前，混栈直接 FAIL 并点名是哪几条。对抗自检：把 what-is-noise 的第 4 条改成 cloud/seed-tts-2.0 → 1 条 vs 12 条，rc=1。  _(来源: vox-migration)_
+- [2026-10-22] 产线在跑的时候不能改引擎源文件，哪怕写入只有几毫秒：vs_run.sh 的 sheet/mix/qc/videogate/budget 是背靠背调用的（每几秒一次 bin/vs），我按『一步几分钟』估的风险低了一个量级。实测后果：16:2x 我分四次编辑 preflight.py/layoutcheck.py，linear-det 与 msg-read-receipt 的 qc 恰好读到『用了 MAX_TRANSIT_SAMPLES 但还没定义』的中间态（NameError），i-rotation 的 preflight 读到『rec.labels 已改 4 元组、tex 分支还是 3 元组』的中间态（ValueError）——三条片子的门白跑一轮。规矩：要么先让 wave 停下来（没有活产线再改），要么把一次改动做完再落盘（一个 Edit 里同时改生产者与消费者）。  _(来源: wave4)_
+- [2026-10-22] 可读性地板之前只看『按中点对齐』的标签：_pair() 对 anchor 不是 m 的标签直接 continue，于是所有用角对齐摆放的密集图表标注（blit 'lt'/'rb'）绕过了 tiny 门。实测 conv-step 的核权重 22px（数字墨高 16 设计像素，地板 21.6）一个都没报——而这部片子讲的就是读小数字。修法：非中点锚的标签照样出一条 box=None 的行，让尺寸门判它，居中门继续不管。修完 conv-step 立刻出 72 条。教训：一个门只对某一种调用姿势生效，等于没有门。  _(来源: conv-step)_
+- [2026-10-22] 缺陷 → 字号阶梯收进 34/44/56/70 后：350 标签 0 偏心 0 过小 0 压字 0 怯懦步；此前同一片子 71 条低于墨高地板、14 对怯懦步  _(来源: conv-step)_
+- [2026-10-22] 字号要有唯一阶梯，而且门必须读『声明的字号』而不是『量的墨高』：TextSprite 新增 em 字段（design px），layoutcheck 的字号门才敢判 1.25 律——用墨高判会把同一个 26 号的 '0.25' 和 '√n=2'（墨高 35/40）当成两档，凭空造出怯懦步。vslib.TYPE_LADDER=(28,34,44,56,70,88,110,138) + type_px(n) 按对数距离取档；32 片实测 59 对 <1.10 的字号（22/24/26、34/36/38、44/46/48），全部来自 2px 手感微调。  _(来源: type-ladder)_
+- [2026-10-22] 合成层（layer）不能和主画布共用一套配对：conv-step 的核板画在另一张 RGBA 上再 paste，Recorder 把两层的东西当成一页比，结果 46 条标签报『偏心 10.5 设计像素』——那是板子走位中的正常偏移。修法：Recorder 给每个 box/label 记 layer 的 id（并把 layer 存进 _keep 防止 id 复用），_pair 只在同层内配对。  _(来源: conv-step)_
+- [2026-10-22] 缺陷 → vox_client.say 里 urlopen(timeout=30) 与它自己 timeout=600 的默认互相矛盾：11.52s 段落 best-of-4 实测墙钟 60-90s，于是每一个多 take 的 block 必 TimeoutError，而服务端其实已经写出文件（blocks/00_xiaohe_max.wav 1075244B = 11.19s）；已改为尊重调用方的 timeout 并在读超时后等文件落盘（单线程 worker，重发 = 二次生成）  _(来源: voicing-vox-client)_
+- [2026-10-22] 缺陷 → 靠静音找切点不可信（上游 VoxCPM #276：句号之后几乎立刻起下一句；句号停顿与逗号同落在 100-300ms），实测同一条 11.5s block 里 0.14s 与 0.37s 两种 cue 边界混在一起——改成按逐字转写定位切点，能量只在 ±80ms 内挑落点；probe-block 6 cue 全部 boundary=matched，voicesim mean 0.883 PASS  _(来源: voicing-block-cut)_
+- [2026-10-22] 缺陷 → 数字筛误杀：faster-whisper 把 214 写成 二一四、把 3.42 写成 三四二（小数点被吞），旧的『按值比较』判它缺失；改为值/逐位两形态匹配，且 三百四十二 不算 3.42 的证据（英文同理：three hundred forty two 不清 3.42）  _(来源: voicing-number-screen)_
+- [2026-10-22] 缺陷 → 8.4s 是单条 cue 的卡片上限，不是段落上限：旧代码把它计入 block 评分，于是 probe-block 两个 block pace error 3.28/1.52、各白花一次 GPU（每次 60-90s），拆出 pace_error(block) 与 take_score(cue) 后 0.00/0.00、attempts 2->1  _(来源: voicing-block-scores)_
+- [2026-10-22] 缺陷 → 切出来的 piece 写在 blocks/splitNN/ 里，而把它们拷成 cue_NN.wav 的循环排在删这个目录的 finally 之后 —— FileNotFoundError；另：block 复用判 stem.is_file() 而 stem 无扩展名，复用永远不生效，修后同一部片子全量重切 7.2s、零 GPU  _(来源: voicing-scratch-lifetime)_
+- [2026-10-22] 客户端的默认值必须与它服务的真实请求互相自证：vox_client 对外写 timeout=600，却对 socket 硬编码 30s——任何 best-of-N 的多 take 请求都会『超时但其实已经成功』。规矩：把最长合法请求的墙钟实测进参数；读超时之后先看已经落盘的文件（单线程服务重发＝二次计费），拿不到文件才报错。  _(来源: voicing-vox-client)_
+- [2026-10-22] 切分点要由内容决定，不由音量决定：这个模型句号之后的停顿和逗号同量级（上游 VoxCPM #276），靠静音找句子边界会把句子切在子句中间。规矩：整段生成的音频用逐字时间戳对齐定位边界，能量只在 ±80ms 内挑落点；每个边界必须留下 matched / interpolated / refused 的出处，对齐失败就退回逐条生成，不要猜。  _(来源: voicing-block-cut)_
+- [2026-10-22] ASR 不是逐字复述器：214 回来是「二一四」，3.42 回来是「三四二」（小数点被吞）。任何『念对了没有』的比较必须同时认『值』与『逐位读』两形态，并且明文规定哪种形态不许顶替哪种（342 不是 3.42 的证据，three hundred forty two 也不清 about 3.42）。  _(来源: voicing-number-screen)_
+- [2026-10-22] 上限要跟着它约束的对象：8.4s 是单条卡片的长度，把它计进 11.5s 段落的评分，等于每个段落白罚一次 GPU 重录（实测 attempts 2->1，每段省 60-90s）。写常量时在名字或注释里钉死它是 per-cue 还是 per-block。  _(来源: voicing-block-scores)_
+- [2026-10-22] 省掉一次昂贵计算的那段代码，失败时必须是响的：block 复用判的是 stem.is_file()，而 stem 没有扩展名——复用永远不生效，也没有任何人报错，只是每次都默默多花三分钟。中间产物的路径、生命周期（谁删它）和命中条件，都要在真机上跑第二遍验证。  _(来源: voicing-scratch-lifetime)_
+- [2026-10-22] 缺陷 → 把逐字误差率当门，罚的全是转写器的同音字：conv-step 13 条念对的旁白 err 0.00-0.375，其中『核是三乘三的权重』被写成『和是三成三的全中』→ 覆盖率恰好 0.500，与真正的错切无法区分；按 err<=0.30 判会误杀并重录半部片子。同一件事 2026-10-22 的 vox-migration 教训已经写过一次（条理→调理、纪要→寄药），这次是我自己重新踩回去  _(来源: voicing-screen)_
+- [2026-10-22] ASR 能证明『数字念没念到』，不能证明『字念没念对』：中文同音字让正确朗读也退回 0.5 的字符覆盖率。所以数字是硬门，覆盖率只做提示（<0.62 打印 listen 交给耳朵），硬下限压到 0.30（那不是这句话）；切点猜出来的（interpolated）一律单独重录，因为那时已经没有切点可信。凡是『用文本比对音频』的门，先量同音字地板再定阈值——这个坑本仓教训写过，还是会再踩。  _(来源: voicing-screen)_
+- [2026-10-22] A browser launcher's exit code is not evidence: msedge.exe hands the command line to an already-running browser and returns in ~0.0s while the real process is still painting, so wait for the output file to appear and stabilise. Evidence: doctor's edge:rasterise gate printed 0 bytes on a machine whose Edge produced 2698 bytes two seconds later; canvas.rasterize raised 'Edge rasterise failed' for the same reason.  _(来源: kite-and-knot)_
+- [2026-10-22] Absolute paths only when a launcher may hand off: a relative --screenshot is resolved against the *browser's* cwd, so the pixels land where nobody looks. Evidence: rasterize(sky.svg, work/proof_canvas/o.png, 1920x1080) never produced a file in 45s; after Path.resolve() on both inputs the identical call returns 75410 B in 0.7s. Pinned by core/test_canvas.py::t_relative_paths_still_get_pixels.  _(来源: kite-and-knot)_
+- [2026-10-22] A dip through black between two bright shots of one scene is a blink, not a transition. Measured with the new flash ruler: kite-and-knot dims 60% of the frame at 16.8s and 42% at 45.3s, lantern-river 50% -- both are shots declaring transition=fade_black; paper-boat and seed-winter, which dissolve everywhere, peak at 3.0%/5.0%. Keep fade_black for a real editorial beat and give it >=1.2 s so each leg is >=0.6 s.  _(来源: kite-and-knot)_
+- [2026-10-22] A per-pixel flash detector must merge the pixel fronts of one excursion or it invents flashes: the same 0.27 s dip produced 4 counted events (areas 42%,12%,6%) because compression, the LANCZOS crop and grain make pixels reverse on different frames. MERGE_S=0.15 collapses them; core/test_flashcheck.py::t_strobe_fails keeps the merge from hiding a real 7.5 Hz strobe.  _(来源: flashcheck)_
+- [2026-10-22] Never start a second render of a project whose lane is already running. Measured: a diagnostic 'vs render --project work/campaign/pvalue-meaning' started at 21:48 while the same project's lane was mid-chain; both wrote work/scene_*.mp4, the lane's mix concatenated a half-replaced set, and its videogate then died with twelve 'frame grab at Xs failed' lines and an empty ffmpeg error. The lane verdict was contaminated, not the engine. A per-project render lock is the engine-side fix.  _(来源: pvalue-meaning)_
+- [2026-10-23] 旁白不是音轨的全部：dynsys-01/02 分场景实测 speech 99-100%（work/build.py 新加列），观众没有一秒安静；而且把公式逐字念出来（lambda two equals four plus two mu minus mu squared）等于让耳朵替眼睛读符号。改法：屏幕先有公式，旁白只说它做了什么、推出什么，只有结论依赖某个数值时才念数（0.16 与 -1.25）；每次定义/定理/结论后写 [[hold 1.5-3]]，build.py 生成无 cue、无 beat 的静默槽（画面停在原处）；密度 ≤0.72、新概念 ≥8s 一个、静态 ≤6s。模板在 $VS/templates/build.py，SKILL.md §3 与 workflows/math-animation.md §2.7-2.8 已改。  _(来源: dynsys-02)_
+- [2026-10-23] a film's craft is a floor in every genre: when pacing feels fast, remove speech and add holds, never the construction -- and every frame carries one object, richness accumulates over the sequence  _(来源: pilot-01)_
+- [2026-10-23] route matched two rules and crashed: cmd_route unpacked (wf,why) pairs as triples, so any request hitting product+demo raised ValueError; alternatives now read w for w,_ in hits[1:]  _(来源: skill-v3.3)_
+- [2026-10-24] every film opens with the brand intro: deliver prepends assets/brand/andy_intro_4k.mp4 by default and mix fades the film up 1.6 s, so the intro-to-film cut is a long dip through black, never a pop (owner standing order 2026-10-24)  _(来源: andy-intro)_
+- [2026-10-24] 缺陷 → Great Vibes and Parisienne capital A reads as C, rejected for legibility  _(来源: andy-intro)_
+- [2026-10-24] 缺陷 → x-based reveal front cuts strokes vertically, replaced with skeleton-order wavefront  _(来源: andy-intro)_
