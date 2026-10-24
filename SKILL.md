@@ -28,24 +28,24 @@ are, what order to do them in, and the laws that cost an incident.
 
 ## 0. Read this skill by map, never by dump
 
-You are expected to load ~2-4 documents per job, not all fourteen. Loading
+You are expected to load ~2-4 documents per job, not all nineteen. Loading
 everything is how an agent reads nothing: the constraint you needed ends up at
 line 900 of a file you skimmed.
 
 | when | read | budget |
 |---|---|---|
-| always | this file | ~230 lines |
+| always | this file | ~250 lines |
 | after routing | `workflows/<line>.md` -- the procedure for that line | 120-240 |
 | before writing any script | `references/genre-grammar.md` -- length, density, text budget, structure per genre | ~120 |
 | before touching type/captions | `aesthetics/typography.md` + `aesthetics/subtitle.md` | 2 x ~100 |
 | before touching motion/colour | `aesthetics/motion.md`, `aesthetics/color.md`, `aesthetics/composition.md` | pick what you need |
 | when the job has voice | `references/voice.md` | ~96 |
-| when a step fails or a number looks off | `references/pitfalls.md`, `references/qc-gates.md`, `references/standards.md` | on demand |
+| when a step fails or a number looks off | `references/qc-gates.md` (gates + measured failures), `references/standards.md` | on demand |
 | when writing scene code | `references/code-contract.md` (API), `references/pipeline.md` (steps) | on demand |
 
 Hard rule: **at most two `references/` files per job** unless a gate fails. If you
 find yourself needing a third, the job is two jobs -- finish the first. Total
-reading budget for one film: ~900 lines. If your plan requires more, you are
+reading budget for one film: ~700 lines. If your plan requires more, you are
 reading to feel safe instead of reading to decide.
 
 ## 1. Resolve the workspace root
@@ -179,12 +179,11 @@ usable.
 | explainer | 5-12 min | ~40-50% | one concept per scene | drawn diagram, reveal by stage |
 | product | 15-60 s | ~60-70% | <=6 words total | real product footage, motion follows use |
 
-Two numbers behind the teaching rows: MOOC engagement peaks at ~6 min and a
-median viewer leaves at ~6 min (Guo, Kim & Rubin 2014), so a 40-min lecture must
-be *chaptered* into 6-10 min arcs with their own cold open and recap; and
-Khan-style hand-construction holds attention roughly 1.5-2x a talking slide.
-Product films: show the product inside the first 2 s, and let use-value carry the
-frame -- text is a caption, not the argument.
+Two numbers behind the teaching rows (evidence and the full per-genre tables
+live in `references/genre-grammar.md`, which owns genre numbers): MOOC
+engagement peaks at ~6 min, so a 40-min lecture must be *chaptered* into 6-10
+min arcs; and Khan-style hand-construction holds attention roughly 1.5-2x a
+talking slide. Product films: show the product inside the first 2 s.
 
 ## 5. RSI: every finished job leaves the skill stronger
 
@@ -227,6 +226,7 @@ $VS/bin/vs doctor --all
 python $VS/core/test_motion.py      && python $VS/core/test_mathspeech.py
 python $VS/core/test_typography.py  && python $VS/core/test_voicing.py
 python $VS/core/test_canvas.py      && python $VS/core/test_flashcheck.py
+python $VS/core/test_dynlib.py
 $VS/bin/vs prune                     # sample dirs hold accepted work only
 ```
 
@@ -241,6 +241,8 @@ write narration.srt -> spec.json -> scene.py
 cd <project> && ./run_pipeline.sh   # every step is a gate; first failure stops the run
 ```
 
-`run_pipeline.sh` runs preflight -> tts -> voicesim -> say -> bounds -> retime ->
-timeline -> render -> framesheet/typesheet (**look at them**) -> mix (fades the
-film up from black) -> qc -> videogate -> deliver (splices the brand intro).
+`run_pipeline.sh` runs doctor -> preflight -> layoutcheck -> tts -> say ->
+voicesim -> bounds -> retime -> timeline -> render -> framesheet/typesheet/
+motionsheet (**look at them**) -> mix (fades the film up from black) -> qc ->
+videogate -> flash -> deliver (splices the brand intro). Every step is a gate;
+first failure stops the run.

@@ -58,13 +58,12 @@ Real requests are often mixed. Pick the primary line by **majority of runtime**;
 | F + E | Product film with a "why it works" scene → primary F; the explainer scene keeps E's density, not F's |
 
 **Mixing rules**
-1. Every scene declares which line it belongs to and is judged by that line's
-   grammar (`references/genre-grammar.md` § mixing).
-2. Switching lines requires an **explicit visual transition** (a chapter card or a
-   dissolve -- not a dip to black between two bright shots, which blinks).
-3. The **palettes of the different lines must be consistent**.
-4. The subtitle spec is uniform throughout, and the stricter text budget wins:
-   less text is safe in every genre, more text is safe in none.
+
+The mixing grammar itself is owned by `references/genre-grammar.md` § "Mixing
+lines inside one film" (legal mixes, explicit visual transitions, palette
+consistency, and the stricter-text-budget-wins tiebreak). The routing decision
+is only what the table above says: primary line by majority of runtime, the
+rest as inserts.
 
 ## 4. Language decision
 
@@ -81,16 +80,15 @@ If unspecified, use these defaults:
 | Type | Default duration | Scene count |
 |---|---|---|
 | Short explainer | 60–90s | 4–6 |
-| Standard explainer | 3–5 min | 8–14 |
-| Deep academic | 8–12 min | 16–26 |
-| Software demo | 2–4 min | 6–12 |
-| Story | 2–5 min | 10–18 |
+| Standard explainer | 5–12 min | 8–14 |
+| Deep academic | 10–25 min | 16–26 |
+| Software demo | 3–10 min | 6–12 |
+| Story | 3–8 min | 10–18 |
 | Math episode | 8–20 min | 12–24 |
 | Product spot | 15–60 s | 4–8 |
 
-Teaching lines are chaptered into 6–10 min arcs (MOOC engagement: median viewing
-~6 min, Guo, Kim & Rubin 2014): a 40-min lecture with no internal recaps is a
-40-min drop-off, whatever the density.
+Genre lengths (and the MOOC evidence behind chaptering teaching lines into
+6–10 min arcs) are owned by `references/genre-grammar.md` per-genre "Length".
 
 **Speech-rate conversion**: Chinese narration ≈ **4.6 characters/second** (baseline TTS speech_rate=0).
 Write the narration script first → derive the duration backwards with `vs plan --from-script`; **never fix a duration first and stuff content into it**. Then add `[[hold]]` slots and check the density `work/build.py` prints.
@@ -115,7 +113,8 @@ Write the narration script first → derive the duration backwards with `vs plan
 1. State in `brief.md`: **line, language, duration, palette, target audience, one-sentence claim**.
 2. Load by map (`skill/video-studio/SKILL.md` §0): the line's `workflows/*.md`, then
    `references/genre-grammar.md`, then **only the aesthetics specs the scene
-   touches**. Do not load all fourteen documents; total budget ~700 lines per film.
+   touches**. Do not load all fourteen documents; the reading budget is owned
+   by the skill map (SKILL.md §0).
 3. Run `vs doctor --workflow <line>` to confirm the dependencies this line needs.
 4. Run `vs rsi report` and read the lessons targeting this line (**before** writing
    the script, not after the render fails).

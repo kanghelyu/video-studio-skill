@@ -68,6 +68,13 @@ $VS/bin/vs voicesim --project P                  # is the whole film still one p
   (boundary `interpolated`) the cue is re-spoken alone, because then there is no
   cut left to be wrong. The screen is not optional: without `.venv-asr` voicing is
   blocked rather than shipped unheard.
+- **Metadata lies; the waveform does not.** The legacy Doubao path reported a
+  `lead_in` off by up to 0.84 s on sentences beginning with a formula token,
+  and two sentences overlapped in the delivered file. Onset/tail are therefore
+  measured from the decoded waveform (`bounds.py` → `work/bounds.json`), never
+  taken from the response JSON — and every downstream consumer (the timeline,
+  subgate's `rate` denominator, the `bounds` rule) prefers those measured
+  numbers over any metadata field.
 - **A cut goes where the sound stopped.** The aligned boundary is slid to the
   quietest frame in a window that reaches further *back* (0.12 s) than forward
   (0.04 s): a cue keeps its full release, the next cue's onset is protected with a

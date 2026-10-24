@@ -168,13 +168,13 @@ After that it is exactly like the other lines: `vs render --module samples/<slug
 - Between scenes: hard cut (80%) / cross dissolve 0.3–0.5s (within one space) / fade to black 0.4s (chapter break)
 - **Forbidden**: flips, zoom blur, particle transitions
 
-### 3.6 Voiceover
+### 3.7 Voiceover
 
 - `vs tts --style story` is a label only: Vox has **no** rate/loudness/pitch knob
-  and no instruction channel (the old +8/+10/+5 were cloud Doubao parameters and
-  that route is retired). A read that should be "a little faster and warmer than
-  the academic line" is written into the script -- short sentences, a comma
-  exactly where the breath belongs.
+  or instruction channel -- that rule is owned by academic.md §3.4 (the old
+  +8/+10/+5 were cloud Doubao parameters, and that route is retired). A read
+  that should be "a little faster and warmer than the academic line" is written
+  into the script -- short sentences, a comma exactly where the breath belongs.
 - Switch mouths with `--voice` / `VOICE=`, and only among the **four donor clips**
   `vs voices` lists: this machine's Vox clones a timbre from a reference clip and
   takes no speaker id. A film may carry more than one voice (dialogue), but every

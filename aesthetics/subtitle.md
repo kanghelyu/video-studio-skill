@@ -158,6 +158,9 @@ voice is actually sounding.
 - One line first; when two lines are truly needed, short on top, long below (more stable), the break taking
   **the most even legal kinsoku position**, the two lines' widths within 18%.
 - **Latin words are atomic**: breaks happen only between words; `iPhone` never sets as `iPho` + `ne`.
+- **Kinsoku tables** (enforced by vslib `_KINSOKU_HEAD/_TAIL`; the single source for every line breaker -- `aesthetics/typography.md` points here):
+  - forbidden at line start: `，。、；：？！）》」』】…—·%`
+  - forbidden at line end: `（《「『【$¥#`
 - **Three lines are never allowed** (a sentence that does not fit 16 characters × 2 lines is a **sentence too
   long**, not a column too narrow).
 - Line spacing = size × 1.26 (two lines share one plate; the gap between line boxes is verified against measured

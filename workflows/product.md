@@ -76,9 +76,9 @@ breaking.
 - Never write words the picture already shows ("as you can see, the interface is
   clean" -- delete the sentence, keep the shot).
 
-Subtitle conventions still apply (`aesthetics/subtitle.md`): the burned caption
-is the voice's text, and it obeys the 16-Han / 37-Latin budget. If the voice can
-be shorter, cut the voice; do not cut the demonstration.
+Subtitle conventions still apply (`aesthetics/subtitle.md`; the caption budget
+numbers are owned there and by SKILL.md §3): the burned caption is the voice's
+text. If the voice can be shorter, cut the voice; do not cut the demonstration.
 
 ---
 

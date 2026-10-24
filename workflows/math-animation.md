@@ -64,7 +64,7 @@ img = render_png(r"e^{i\pi} + 1 = 0", color="#f7c948", dpi=600)
 ```
 
 **Laws**
-- Formulas **must** go through LaTeX→dvipng; **never** fake them by stitching glyphs in PIL (Σ/∫/√ will give it away)
+- Formulas are compiled, never drawn: Law: see SKILL.md §3. On this line the chain is LaTeX→dvipng.
 - dpi ≥ 600 (4K source material, still sharp after scaling to 1080p)
 - Color formulas with semantic colors (see `aesthetics/color.md` §3)
 - Multicolor formulas use `\textcolor{vsyellow}{...}` (xcolor verified working)
@@ -103,17 +103,16 @@ the duration table is a property of the voice track, not of the script):
 
 The dwell cap is 7.0s (9.0s for cards containing formulas), therefore:
 
-1. **One cue speaks one formula**, and speaking that formula takes ≤ 8.4s. Series, polynomials, and expressions with more than two
-   operators must be **split item by item into several cues**; the picture grows at exactly the same rhythm
-   (`scene_*(t, dur)` takes only proportions, so adding cues requires no animation changes).
-2. **The displayed formula belongs on screen; the voice never reads it.** Reading `x_{n+1}=x_n-\eta
-abla f` symbol by
-   symbol takes 8.7s, while the canvas already draws it at 92px — narration like `「梯度朝上，所以我们往下走一步」` ("the gradient points uphill, so we step down")
-   is the whole job. Say what the object *does*, what changed, or what follows; the eye reads the symbols. The cue that
-   introduces a formula must have that formula on the canvas before the sentence starts (the beat is the cue start, so
-   draw it in the previous beat or at `u(B,i,...)`), and no sentence may use a symbol the frame has not shown yet.
-   A number may be spoken when the claim turns on the value ("the multiplier is minus one point two five, so the
-   two-cycle repels") -- that is a *meaning*, not a transcription
+1. **One cue speaks one formula** (Law: see SKILL.md §3, one cue one idea); speaking that formula takes ≤ 8.4s. Series,
+   polynomials, and expressions with more than two operators must be **split item by item into several cues**; the
+   picture grows at exactly the same rhythm (`scene_*(t, dur)` takes only proportions, so adding cues requires no
+   animation changes).
+2. **The displayed formula belongs on screen; the voice never reads it** (Law: see SKILL.md §3, the screen carries the
+   object; the voice carries the meaning). The measured cost here: reading `x_{n+1}=x_n-\eta\nabla f` symbol by symbol
+   takes 8.7s, while the canvas already draws it at 92px — narration like `「梯度朝上，所以我们往下走一步」` ("the gradient
+   points uphill, so we step down") is the whole job. The cue that introduces a formula must have that formula on the
+   canvas before the sentence starts (the beat is the cue start, so draw it in the previous beat or at `u(B,i,...)`),
+   and no sentence may use a symbol the frame has not shown yet.
 3. **For films mixing Chinese and English, set the language from the whole script**: a pure-formula cue carries no
    Chinese-character clue, so per-cue `auto` classifies it as English, and a Chinese film suddenly says "4 over pi times …"
    mid-way. Check the spoken table with `vs say --report`; if what is read aloud is not in the film's language, this is the bug.
@@ -123,25 +122,19 @@ abla f` symbol by
 
 ### 2.8 Speech budget and silence (measured, not adjectived)
 
-The failure this rule exists to prevent: dynsys-01/02 shipped scripts whose scenes were **99-100% speech** (measured by
-`work/build.py`, which prints a `speech` column per scene). Every second had a voice in it; the animations had no room to
-land and the viewer had no room to think. Treat speech as one instrument, not the soundtrack:
+Silence scheduling, `[[hold]]` mechanics, the 0.72 density flag and the >6 s
+static-stretch rule are owned by SKILL.md §3; the genre density target lives in
+`references/genre-grammar.md`. What this line adds on top:
 
-- **Density**: speech time / scene time <= 0.72. `build.py` flags a scene above it; a scene at 0.95 is a podcast over pictures.
-- **Holds**: a `[[hold 2.4]]` line in both script files reserves silence. It casts no cue, no SRT line and no beat, so the
-  picture rests exactly where the voice stopped. Place one after every definition, theorem statement and worked
-  conclusion: 1.5-3 s, and up to 4 s after a surprising result. A scene with no holds is not a lecture.
+- The measured failure behind the law: dynsys-01/02 shipped scripts whose scenes were **99-100% speech** (measured by
+  `work/build.py`, which prints a `speech` column per scene) -- a podcast playing over pictures.
+- **Holds on this line**: one after every definition, theorem statement and worked conclusion; up to 4 s after a
+  surprising result. A scene with no holds is not a lecture.
 - **Idea rate**: at most one new object per 8-10 s. If two conclusions arrive back to back, the second gets its own
   build-up, not a comma.
-- **Motion**: nothing may stand still for more than 6 s inside a scene -- something must grow, move, or be pointed at.
-  A scene whose only change is a subtitle appearing is a slide, not an animation.
-- **Never buy silence by simplifying the construction.** When a scene feels too fast, the correction is fewer words and
-  longer holds -- never a skipped step, a still frame in place of a sweep, or a diagram replaced by a sentence. The
-  derivation is still drawn in full; the camera still moves; the cobweb is still drawn leg by leg. Craft is a floor in
-  every line, and this line is the one that sets the floor.
-- **One frame, one object.** At any instant, the frame shows what the current sentence is about plus what it is being
-  compared against. Old results fade or shrink into a corner; they do not stay at full weight. Richness lives in the
-  sequence (six things shown over sixty seconds), never in the still (six things at once in the first second).
+- **Never buy silence by simplifying the construction** (Law: see SKILL.md §3). On this line the floor means: the
+  derivation is still drawn in full, the camera still moves, the cobweb is still drawn leg by leg.
+- One frame, one object: Law: see SKILL.md §3.
 
 ---
 
@@ -235,11 +228,9 @@ Gate 8 is unique to the math line: every numeric assertion must be spot-verified
 
 ## 7. Post-completion RSI actions (mandatory)
 
-```bash
-vs rsi record --project <dir> --workflow math \
-  --axes '{"clarity":..,"typography":..,"subtitle":..,"composition":..,"timing":..,"audio":..,"correctness":..}' \
-  --defects "defect one;defect two"
-vs rsi regress --add <dir>
-```
+The RSI commands are owned by the skill map (SKILL.md §5). On this line record
+with `--workflow math` and the axes
+`clarity/typography/subtitle/composition/timing/audio/correctness`
+(`correctness` is gate 8's numeric spot-check), then `vs rsi regress --add <dir>`.
 
 Every defect is written into a lesson card; before the next similar task you **must first read** `vs rsi report`.

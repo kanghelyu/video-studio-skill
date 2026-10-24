@@ -31,8 +31,38 @@ by eye and assumed fine"; if a claim matters, some script computes it.
 - Glyphs: the union of `TEXT_INVENTORY`, every non-ASCII string literal in the
   module, and the SRT is checked against the three font faces. One uncovered
   character fails the gate.
+
+  Measured failure: Avenir Next has no arrows, no `∈`, no `∩` — drawing a
+  string containing them produced tofu. `FontBook` now splits each string into
+  runs by cmap coverage and draws each run with the first face that has the
+  glyph (Arial Unicode as the fallback); this audit checks the union of all
+  strings. Superscript Unicode (`⁻¹`, `ⁿ`) exists only in the fallback face and
+  sits slightly off next to its neighbours — write `x^-1` in body text.
 - `storyboard.jpg` is written for human review: one row per scene, the
   subtitle band tinted red.
+
+Drawing failures these frame checks exist to catch (relocated from
+pitfalls.md; each number is what the check measured, not an impression):
+
+- **Position-blending a straight band into a horseshoe folds it onto
+  itself.** At the halfway point both legs sit on the same line and the fill
+  turns into a mangled polygon. → Interpolate the *bend angle* instead: a
+  straight leg, an arc of angle φ, a tangent leg. φ = 0 gives the straight
+  band, φ = π the horseshoe, and the strip never self-intersects.
+- **Longitudinal grid lines drawn as chords cut across a bent band.** A line
+  from `f(0, k)` to `f(1, k)` is a straight chord through the bend. → Sample
+  60 points along the band. Cross-sections may stay straight: the normal is
+  constant along them.
+- **A `min_h` clamp applied to a flipped interval makes every strip 1 px.**
+  PIL raises "y1 must be greater than or equal to y0" for a negative height,
+  and a `if h < min_h` guard written on a signed difference always fires when
+  the sign is negative, so every strip silently became a hairline. →
+  Normalise with `min`/`max` before clamping.
+- **The itinerary prefix is built from the *last* symbol inward.** The set of
+  points whose itinerary starts `(s1, s2)` is `S_s1(S_s2([0,1]))`, not
+  `S_s2(S_s1([0,1]))` — the nested rectangles looked correct and pointed at
+  the wrong place; the assertion in `selftest()` caught it (`[1,0,0,...]` vs
+  `[1,1,1,...]`).
 
 ## Gate F3 — optical centring (preflight, `core/layoutcheck.py`)
 
@@ -58,7 +88,25 @@ against that panel would invent a failure. A label that sits on the artwork
 itself has no box to be centred in; it prints as `----` and is not a failure.
 It measures geometry rather than pixels, so it runs at any render scale and
 needs no encoded frame. The fix for a failure is always the same:
-`text_sprite` + `hug` + `blit` (`references/code-contract.md` §2.5).
+`text_sprite` + `hug` + `blit` (`references/code-contract.md` §2.5 keeps the
+API; the rationale lives here).
+
+Measured failure: centring a text sprite centres its em box, not its glyphs.
+A sprite sized from font metrics (`height = size * 1.75`, drawn at anchor
+`"lt"`) and then centred in a pill, card or panel leaves the visible ink
+sitting high — the glyphs never fill the em box. `work/audit/ink_audit.py` on
+this studio's own faces: 9 of 9 text-in-container call sites sat 12.5–44.5
+design px off centre, and the offset is approximately 0.35 × the font size,
+in Chinese as well as in Latin. That is what the author saw and rejected
+("字都没在框里居中"); it is a measurement, not a taste question. A hand-rolled
+text sprite (`Image.new` + `textbbox` + `paste`) re-imports both defects: it
+hands you an em-box rectangle to centre, and once the raster has been blurred,
+faded or rescaled nothing downstream can recover where the letters are.
+`vslib.text_sprite` crops to the ink plus a transparent `bleed` (so blur/
+wipe/fade have room) and carries `.ink`, `.ink_w`, `.ink_h`, `.advance`,
+`.label`; `.with_img()` / `.scaled()` / `.tint()` preserve that geometry
+through an effect pass. This gate fails any label off by more than 1.5
+design px.
 
 ## Gate S — subtitle budget (preflight, `core/subgate.py`)
 
@@ -90,32 +138,32 @@ not a re-derived ideal one. `$...$` spans are stripped before counting
 characters — they are typeset, not read letter by letter — and the count of
 stripped spans is printed.
 
-| rule | threshold | source |
-|---|---|---|
-| `lines` | ≤ 2 per cue | BBC Subtitle Guidelines: "a maximum subtitle length of two lines is recommended" (16:9) |
-| `chars/line` | ≤ 16 CJK (punctuation counted), ≤ 37 Latin | Netflix Chinese (Simplified) TTSG 16/line; BBC 37/line for broadcast Latin |
-| `width` | ≤ 68% of frame width (1306 design px of 1920) | BBC online rule: 68% of a landscape 16:9 width |
-| `rate` | ≤ 9 cps CJK, ≤ 17 cps Latin | Netflix TTSG (9 zh / 17 en cps); BBC 160–180 wpm is the same order |
-| `dwell` | ≥ 0.6 s, ≤ 7.0 s | Netflix TTSG: 5/6 s minimum, 7 s maximum |
-| `gap` | a gap must be ≥ 1.0 s (or the cues are continuous) | BBC: "this must be a minimum of one second, preferably a second and a half" |
-| `bounds` | first cue ≥ 0.0 s; no cue ends after the audio total | audio total = Σ measured durations + Σ scheduled gaps |
-| `scene` | a cue may not straddle a cut: the boundary must sit in a legal gap | same gap rule, at the scene boundary |
+The thresholds and their sources are owned by `aesthetics/subtitle.md` — §2
+for duration and reading speed, §1.7 for the three hard pixel lines — and are
+deliberately **not** re-tabulated here; changing a number means defeating the
+source cited there first. The gate verdicts, by name:
 
-The pixel rules need frames. Without `--video`/`--frames-dir` the run says so and
-skips them; with them, it samples inside each cue window and measures the
-caption ink that is really on screen (the ink, not the em box), the ground behind
-the glyphs as the **p95** local luma inside the glyph boxes, and the worst frame
-of the cue rather than the average one — the band-mean the engine used before is
-the bug class where a bright object crosses behind one word and the mean still
-passes.
+- text-only rules (no frames needed): `lines` (≤ 2 per cue), `chars/line`,
+  `width`, `rate`, `dwell` (≥ 0.6 s; prose ≤ 7.0 s, cards containing formulas
+  ≤ 9.0 s), `gap` (≥ 0.4 s between adjacent cues, or fully continuous), 
+  `bounds` (first cue ≥ 0.0 s; no cue outlives its measured speech + the
+  0.30 s linger), `scene` (no cue straddles a cut: the boundary must sit in a
+  legal gap).
+- pixel rules (need `--video`/`--frames-dir`): `px:height` (line ink
+  5.5%–6.6% of frame height, 8.0% when the cue contains `$...$`), `px:region`,
+  `px:seam`, `px:contrast`, `px:found`.
 
-| rule | threshold | source |
-|---|---|---|
-| `px:height` | line ink 5.5%–6.5% of frame height | BBC authoring font ~1/16 of container height, line height 7–8% |
-| `px:region` | ink inside the central 90% vertically and 75% horizontally | BBC 16:9 region: `origin_x ≥ 12.5%`, `origin_x+width ≤ 87.5%`, `origin_y ≥ 5%`, `origin_y+height ≤ 95%` |
-| `px:seam` | the plate behind a two-line cue is ONE rectangle | BBC `fillLineGap` must be true: "no gaps between background areas of adjacent lines" |
-| `px:contrast` | WCAG ≥ 4.5:1, min over the cue's visible frames | the floor subtitle.md already claims |
-| `px:found` | ink present inside the card box at all | a cue window with no caption means the subtitles were never burned in |
+Measured failure behind the wrapping rule: the legacy mixer wrapped by
+character, so "horseshoe" became "horsesho" + "e". → Wrap by word for Latin
+script, by character for CJK; the per-line caps (16 CJK / 37 Latin) are
+enforced by `vslib.wrap_text` itself, not only by this gate.
+
+Without `--video`/`--frames-dir` the run says so and skips the pixel rules;
+with them, it samples inside each cue window and measures the caption ink
+really on screen (the ink, not the em box), the ground behind the glyphs as
+the **p95** local luma inside the glyph boxes, and the worst frame of the cue
+rather than the average one — the band-mean the engine used before is the bug
+class where a bright object crosses behind one word and the mean still passes.
 
 In preflight, gate S is **fatal when `voice/meta.json` exists** (the audio is
 measured, so the budget is real) and **a warning when it does not** — before the
@@ -204,6 +252,20 @@ avoid.
 Leading silence > 1 s is a warning: it usually means the sentence begins with a
 symbol the synthesiser read as a pause.
 
+Measured failure: **TTS metadata lies.** Doubao's `lead_in` was off by up to
+0.84 s on sentences beginning with a formula token, and two sentences
+overlapped in the delivered file. → Onset/tail are measured from the decoded
+waveform (`bounds.py`), never from the response JSON. The full lesson — the
+transcript-based cut, the boundary bookkeeping — lives in
+`references/voice.md`; this is its pointer.
+
+Related measured failure: **a scene whose picture finishes early freezes for
+seconds.** With hand-guessed beat times the animation ran 8.8 s ahead of the
+voice by the end of a 7-sentence scene, and the last 9 s were a still frame.
+→ `retime.py` re-spaces the beats from the measured speech, and the animation
+reads its beat table from `spec.json`, so re-timing cannot desynchronise the
+code.
+
 ## Gate E — timeline
 
 Ten checks, in this order:
@@ -221,6 +283,11 @@ Ten checks, in this order:
 
 `gate.json` records the verdict, the errors, the warnings and the scene table.
 CI-style use: `jq -e .pass work/gate.json`.
+
+Measured failure: **`GAP` is a floor, not a target.** Setting it to 0.3 s "to
+sound snappier" produced overlapping subtitles, because the subtitle window is
+`[start - pad, tail + pad]` and two adjacent windows met in the middle. Check 8
+is the floor that prevents it.
 
 ### The vacuous check that this version fixes
 
@@ -241,13 +308,29 @@ speech end separately.
 - ffmpeg exit code per scene.
 - After concat, `|measured − timeline| ≤ 1 frame × scenes + 0.05 s`. A larger
   drift means a scene was rendered at a stale duration (the usual cause: a
-  `timing.py` from a previous run).
+  `timing.py` from a previous run). Concatenating scenes of different lengths
+  silently drifts — each segment keeps the old duration and the total is off
+  by seconds — so `--resume` refuses a segment whose duration differs by more
+  than a frame.
+- No libass, no drawtext: the local ffmpeg build has neither. Subtitles must
+  be transparent PNGs composited with `overlay enable='between(t,a,b)'`.
+  Asking for `-vf subtitles=` fails at the last step, after the whole render.
 
 ## Gate G — mix
 
 The usual failures are a filter graph with too many inputs (split the pass) and
 an `adelay` larger than the track (check `start − onset ≥ 0`). Both print the
 ffmpeg stderr tail.
+
+Two probing traps measured on this machine's ffmpeg:
+
+- **A malformed lavfi probe kills the process silently.** `doctor.py`
+  originally passed a labelled filter *graph* to `-f lavfi -i`, which is not a
+  filter chain; the process died with exit 137 and printed nothing, because
+  stdout was buffered. → Probe each filter with a valid single chain, flush
+  prints, and put a timeout on every subprocess.
+- **`amix` with one input is not a valid probe.** It needs at least two;
+  probing it with one either fails or hangs. Use two `sine` sources.
 
 ## Gate H — delivery audit
 
@@ -263,6 +346,15 @@ ffmpeg stderr tail.
 A silent tail is the single most common real defect: it means the last cue's
 `real_end` exceeded the scene's duration and the video was cut before the
 voice finished.
+
+## Two laws of process (relocated from pitfalls.md)
+
+- **Render only after the gates are green.** Rendering before the gate is
+  green wastes 5–10 minutes per attempt and hides the real error. The pipeline
+  scripts exit non-zero for a reason; do not `|| true` them.
+- **Never `rm` the work directory.** Move it to the trash after the user
+  confirms the delivered file. A re-render with the TTS cache gone costs real
+  money.
 
 ## What is deliberately *not* checked
 

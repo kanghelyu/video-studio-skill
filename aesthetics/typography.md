@@ -77,11 +77,7 @@ The ladder starts at 34 not because 28 looks bad in Chinese but because there is
 
 **Chinese reads one size larger than Latin at the same point size**: the Han counter is fuller, so at equal px it looks heavier. On a mixed cover, take the Chinese at the bottom of the display rung and the Latin at the top.
 
-**Reference values (vslib constants, all measured on ink in the picture)**
-- `SUB_SIZE_ZH = 64`, `SUB_SIZE_EN = 62`; `SubStyle.line()` uses 64/62 on all five lines, and only demo/explainer (a shorter body counter) takes 62/62
-- measured ink height: Chinese 5.88%, Latin 6.06% of **frame height** (the old 52/54 inked only 4.6–5.1%, under the 5.5% legibility floor -- see `aesthetics/subtitle.md` §1.7)
-- line height = size × 1.26 (identical on every line; a line box containing a fraction gets its plate widened outside `cue_windows`)
-- line width ceiling `SUB_MAX_W = 1306` = 68% of frame width (the BBC online specification), and the hard per-line character ceiling of 16 (CJK) / 37 (Latin) is enforced by `wrap_text` itself, not only by the gate
+**Caption numbers live in `aesthetics/subtitle.md`** — it owns the caption sizes (`SubStyle.line()` presets), the measured ink heights, the line height, the line-width ceiling `SUB_MAX_W`, and the per-line character caps that `wrap_text` enforces and `vs subgate` measures. Non-caption type follows the ladder above.
 
 ## 3. Tracking and leading
 
@@ -100,24 +96,21 @@ The ladder starts at 34 not because 28 looks bad in Chinese but because there is
 
 1. **Baseline**: one line, one baseline, set by the first run's ascent; every other run lands on it with `"ls"` (see §1.2). The old recipe "shift Chinese down by (Latin ascent − Chinese ascent) × 0.06" **never took effect**: `FontBook.draw` aligned by the top of the em box, so nothing was shifted. Never patch an offset by hand inside a scene.
 2. **Space**: insert U+2006 SIX-PER-EM SPACE (about 0.167em) between Chinese and Latin/digits; more restrained than a normal space.
-3. **Punctuation**: Chinese uses full-width marks. Line-start/line-end restrictions (kinsoku) are enforced by vslib `_KINSOKU_HEAD/_TAIL`:
-   - forbidden at line start: `，。、；：？！）》」』】…—·%`
-   - forbidden at line end: `（《「『【$¥#`
+3. **Punctuation**: Chinese uses full-width marks. The kinsoku tables (which characters are forbidden at a line start or line end; enforced by vslib `_KINSOKU_HEAD/_TAIL`) live in `aesthetics/subtitle.md`.
 4. **Dash**: Chinese uses `——` (two U+2014); `--` is forbidden.
 
 ## 5. Line breaking (vslib.wrap_text)
 
 Priority order (must not be reversed):
 1. break at **punctuation** first (。！？；，)
-2. then at **spaces** (Latin)
+2. then at **spaces** (Latin words are atomic -- never break inside a word; `aesthetics/subtitle.md` owns this rule and the no-hyphenation law)
 3. Chinese may break between any two characters, subject to kinsoku
-4. with two lines, balance them visually (`_balance2`): the two lines' pixel widths within 18%
+4. with two lines, balance them visually (`_balance2`) -- the ≤ 18% width tolerance is owned by `aesthetics/subtitle.md`
 5. still too wide after breaking → reduce the size (−2px per step, floor 36px) → if still too wide, truncate with an ellipsis
 
 **Forbidden**
 - a single line longer than 34 characters (CJK) / 72 characters (Latin)
-- three-line captions (shorten the text instead)
-- a break between a number and its unit (`100 °C` may not split)
+- caption-side prohibitions (no third line per cue, no break between a number and its unit) are owned by `aesthetics/subtitle.md`
 
 ## 5.5 Optical centring: align the ink, not the em box
 
@@ -128,7 +121,7 @@ Ink is always smaller than the em box, and asymmetrically so. Compute a rect fro
 - Never derive a container size by hand from `book.length()` + `size × 1.75`, and never centre an em-box sprite.
 - What enforces this is **gate F3** in `vs qc`: ink centre vs box centre more than 1.5 design pixels apart is red.
 
-**A row of chips/pills shares one width**: `hug(chip, pad_x, pad_y, min_w=row_w)` with `row_w = max(hug(c, pad_x, pad_y)[2] for c in chips)`. A row of unequal widths reads as separate controls rather than one list; measure the width, do not estimate it from the character count.
+**A row of chips/pills shares one width** -- owned by `aesthetics/composition.md` §4.5 (`hug(chip, pad_x, pad_y, min_w=row_w)`).
 
 ## 6. Outlines and shadows
 
@@ -176,10 +169,8 @@ Licence texts live beside the fonts (`OFL-*.txt`, `SIL-LXGWWenKai.txt`, `INTER-L
 - [ ] no fake bold, no coloured outline
 - [ ] `face_report()` shows no `msyh/simsun/simhei` as a workhorse (that is the missing-font signal)
 - [ ] captions use `prose` (WenKai / serif), not an interface hei
-- [ ] the two lines of a two-line caption differ by ≤ 18% in width
 - [ ] every "text inside a box" builds its box from ink (`hug`) and lands by ink (`blit`/`ink_anchor`); gate F3 green
-- [ ] a row of chips/pills shares one width (`min_w`)
-- [ ] no kinsoku character at the start or end of a line
-- [ ] no number separated from its unit
+- [ ] a row of chips/pills shares one width (`min_w`, owned by aesthetics/composition.md §4.5)
+- [ ] caption numbers (line count, two-line balance, char caps, kinsoku, number+unit) verified against aesthetics/subtitle.md
 - [ ] large titles tightened their tracking
 - [ ] text on a dark plate is not pure white (`#eef3f8` or softer)

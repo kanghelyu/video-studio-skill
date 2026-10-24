@@ -48,7 +48,7 @@ tripped on this).
 Write the narration first, then match the pictures to it:
 
 ```bash
-$VS/bin/vs plan --from-script script.md      # derive durations and shot count back from the script
+$VS/bin/vs plan --project samples/<slug> --script script.md   # derive durations and shot count back from the script
 python samples/<slug>/scene.py --frame <scene> <t> --png work/f.png   # single-frame preview
 ```
 
@@ -178,6 +178,7 @@ subtitles).
 ```bash
 $VS/bin/vs qc --project samples/<slug>                  # the scene-module gate
 $VS/bin/vs videogate --video final.mp4 --srt narration.srt --work work/qc/video
+$VS/bin/vs flash final.mp4                              # WCAG 2.3.1 / BT.1702 flash gate on the finished file
 $VS/bin/vs deliver --video final.mp4 --out ~/Desktop/<name>.mp4 --report work/delivery.md
 ```
 
@@ -197,6 +198,10 @@ The E gate of `vs qc` branches by production line: a scene line that declares
 and screen-recording lines, where the picture *is* the scenery, it measures instead **whether
 the subtitle is legible on it** (≥ 4.5:1 after compositing) and reports the count of picture
 pixels reaching into the band as it really is.
+
+`flash` runs the WCAG 2.3.1 / ITU-R BT.1702 strobe rule on the finished file
+and reports blinks separately; a film may not strobe and may not blink (the
+measured reasons live in `references/standards.md` §1–2).
 
 ## Resolution and frame rate (design space vs output space)
 
@@ -241,6 +246,11 @@ really captured at (2940x1846 on this machine), `screenrec` no longer forces it 
 | one sample per line, five lines (16–64s) | about 8–12 minutes per film |
 
 ## One command
+
+`vs studio --project samples/<slug>` is the one-shot chain -- tts → render →
+mix → qc → deliver in a single command (pass `--keep-going` to continue past a
+failed step). Use it when nothing needs a human in the middle; use the
+step-by-step sequence above when it does.
 
 `run_pipeline.sh` in the project directory is the whole 3→10 sequence above, and every step
 of it is a gate: any step that exits non-zero stops the chain. It uses exactly the

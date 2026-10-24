@@ -30,11 +30,13 @@ Required (all verified on this machine):
 
 ## 2. Iron law: **zero compromise on formulas**
 
-1. **Never** draw a formula with PIL's `text()`.
-2. **Never** stitch Unicode math characters (∑ ∫ √ ∈ fail on font coverage and spacing).
-3. **Never** render a formula small and then upscale it (re-render at the target pixel dpi).
-4. **Never** hand-edit the pixels of a formula image.
-5. A formula that fails to compile → **stop and fix the TeX**; degrading it to plain text is not allowed.
+Formulas are compiled, never drawn -- that law is owned by SKILL.md §3 (no PIL
+`text()`, no stitched Unicode math characters: ∑ ∫ √ ∈ fail on font coverage
+and spacing). On this line it additionally forbids:
+
+1. **Never** render a formula small and then upscale it (re-render at the target pixel dpi).
+2. **Never** hand-edit the pixels of a formula image.
+3. A formula that fails to compile → **stop and fix the TeX**; degrading it to plain text is not allowed.
 
 ### 2.1 Standard call
 
@@ -99,19 +101,15 @@ f(x) &= (a+b)^2 \\
 **Academic pacing is slow and information-rich across the film, never within a
 frame.** Two laws that override the outline when they conflict with it:
 
-- **One frame, one object.** The frame carries the claim under discussion and the
-  thing it is compared to -- nothing else. Richness is accumulated over the film
-  (a claim, then its method, then its evidence, each built on screen and then
-  faded into a corner), not stacked into the opening still. A frame that needs a
-  paragraph to explain itself is a paper page, not a shot.
-- **Never buy silence by simplifying the figure.** Density is fixed by cutting
-  speech and inserting `[[hold 1.5-3]]` after each claim, never by replacing a
-  figure build with a static image or by dropping the evidence panel. If the
-  argument needs four panels, all four are drawn in sequence -- the voice just
-  stops talking over them.
+- **One frame, one object** (Law: see SKILL.md §3). Here that means a frame that
+  needs a paragraph to explain itself is a paper page, not a shot.
+- **Never buy silence by simplifying the figure** (Law: see SKILL.md §3). Here
+  that means: if the argument needs four panels, all four are drawn in sequence
+  -- the voice just stops talking over them.
 
-A scene's speech density comes from the same measurement used in the math line:
-`work/build.py` prints `speech` per scene, target 0.45-0.55 here, >0.72 rejected.
+Speech density is measured by `work/build.py` (`speech` per scene; the hold
+mechanics and the 0.72 flag are owned by SKILL.md §3); this line targets
+0.45-0.55.
 
 ### 3.2 Shot table (`storyboard.md`)
 

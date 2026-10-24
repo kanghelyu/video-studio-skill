@@ -136,13 +136,10 @@ it with `--freeze-last`, and **never** let the audio outrun the picture (the vie
 
 ## 4. Voiceover and subtitles
 
-- The voiceover states what is about to happen **0.15s before** the action ("接下来我们打开设置" — "next we open Settings")
-- The result is stated 0.5s after the action completes ("可以看到响应时间从 800ms 降到 120ms" — "you can see the response time drop from 800ms to 120ms")
-- **Never** narrate at length while the action is in progress (it buries the understanding of the operation itself)
-
-The subtitle spec follows `aesthetics/subtitle.md`, except:
-- Technical terms (menu names, shortcuts) use the `code` role (monospace font)
-- Shortcuts use one uniform format: `Ctrl+Shift+P` (capitalized initials, no spaces around the plus)
+Voice timing (0.15 s ahead / 0.5 s behind, never narrating over the action) and
+the subtitle exceptions (the `code` role for technical terms, the one uniform
+`Ctrl+Shift+P` shortcut format) are specified once in §2.4. The subtitle spec
+otherwise follows `aesthetics/subtitle.md`.
 
 ---
 

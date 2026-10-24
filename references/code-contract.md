@@ -45,12 +45,14 @@ Three hard rules:
    design margins.
 
 ```python
-SUB_SIZE_ZH = 54    SUB_SIZE_EN = 56
-SUB_BOTTOM  = 70    SUB_MAX_W = 1560    SUB_FADE = 0.16
+SUB_SIZE_ZH = 64    SUB_SIZE_EN = 62
+SUB_BOTTOM  = 70    SUB_MAX_W = 1306    SUB_FADE = 0.16
 ```
 (the **final** size / plate / role are set by `SubStyle.line(<line>, <palette>)` -- its two
 arguments are the production line and the palette; see §6; `subtitle_layer` converts these
-design numbers into output space before typesetting.)
+design numbers into output space before typesetting. `aesthetics/subtitle.md` is the
+**spec owner** for these numbers -- 1306 is 68% of the frame width, and the old
+54/56 with `SUB_MAX_W 1560` (81%) inked under the 5.5% legibility floor.)
 
 **Picture elements may not enter the subtitle band; body copy may not cross the safe
 frame.** The screen-recording line is the exception: it delivers the size the display was
@@ -115,7 +117,9 @@ The rectangle the letters really occupy (the ink box) is smaller than the em box
 asymmetric top to bottom. Centring a rectangle computed from font metrics
 (`height = size * 1.75` and friends) inside a container leaves the text sitting **high**:
 measured on this machine at about **0.35 × the font size**, in Chinese as well
-as in Latin (numbers in `references/pitfalls.md`).
+as in Latin (measured: 9 of 9 text-in-container call sites sat 12.5–44.5 design
+px off centre — the rationale and numbers live in `references/qc-gates.md`,
+Gate F3).
 
 **Two hard rules: build the container from the ink (`hug`), place the label on the ink
 (`blit` / `ink_anchor`).** Sizing a container from font metrics is **forbidden**, centring
@@ -231,7 +235,8 @@ rgb, mask = subtitle_layer("字幕文本", book, style)
 ```
 
 What `subtitle_layer` already does internally:
-- the size chosen automatically between Chinese and Latin (50 / 46)
+- the size chosen by the production-line preset (`SubStyle.line`, 64 / 62;
+  `aesthetics/subtitle.md` §1 owns the numbers)
 - at most two lines (a third line is merged in, with an ellipsis)
 - plate + hairline shadow
 - centred anchoring
@@ -291,8 +296,10 @@ from vslib import Cue, parse_srt, write_srt
 cues = parse_srt("narration.srt")   # [Cue(index, start, end, text)]
 write_srt(cues, "out.srt")
 ```
-Cue constraints: duration ∈ [1.0, 7.0]s, gap ≥ 0.08s, no overlap.
-Chinese ≤ 12 characters/second, Latin ≤ 18 characters/second.
+Cue constraints: dwell ∈ [0.6, 7.0]s (cards containing formulas ≤ 9.0s), gap
+≥ 0.4s between adjacent cues (or fully continuous), no overlap.
+Chinese ≤ 9 characters/second, Latin ≤ 17 characters/second.
+(`aesthetics/subtitle.md` §2 is the spec owner and holds the measured reasons.)
 
 ## 9. Commands and probing
 
