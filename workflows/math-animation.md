@@ -120,21 +120,24 @@ The dwell cap is 7.0s (9.0s for cards containing formulas), therefore:
    keeping the fastest take; only if the redo is still slow is the script too long — split per items 1/2 above.
 
 
-### 2.8 Speech budget and silence (measured, not adjectived)
+### 2.8 Silence on this line
 
-Silence scheduling, `[[hold]]` mechanics, the 0.72 density flag and the >6 s
-static-stretch rule are owned by SKILL.md §3; the genre density target lives in
-`references/genre-grammar.md`. What this line adds on top:
+Silence scheduling and `[[hold]]` mechanics belong to `references/genre-grammar.md`
+(the narration standard) and to the engine's timeline gates
+(`references/qc-gates.md`). What this line adds, and the failure it came from:
 
-- The measured failure behind the law: dynsys-01/02 shipped scripts whose scenes were **99-100% speech** (measured by
-  `work/build.py`, which prints a `speech` column per scene) -- a podcast playing over pictures.
-- **Holds on this line**: one after every definition, theorem statement and worked conclusion; up to 4 s after a
-  surprising result. A scene with no holds is not a lecture.
-- **Idea rate**: at most one new object per 8-10 s. If two conclusions arrive back to back, the second gets its own
-  build-up, not a comma.
+- Measured history: dynsys-01/02 shipped scenes at **99-100% speech** -- a
+  podcast playing over pictures. That was later "fixed" by hitting a density
+  number, and the number was satisfied by packing cues at the minimum gap and
+  banking every leftover second at the scene end. Both are the same mistake: a
+  quota instead of a decision about where the viewer needs air.
+- **Place silence where there is something to look at**: after a definition,
+  after a theorem lands, while the construction is drawn. A scene with no
+  silence is not a lecture -- and neither is one whose silence is all at the end.
+- If two conclusions arrive back to back, the second gets its own build-up, not
+  a comma. However many seconds that takes is not the point.
 - **Never buy silence by simplifying the construction** (Law: see SKILL.md §3). On this line the floor means: the
   derivation is still drawn in full, the camera still moves, the cobweb is still drawn leg by leg.
-- One frame, one object: Law: see SKILL.md §3.
 
 ---
 

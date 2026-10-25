@@ -7,7 +7,7 @@ description: >-
   screen recordings with camera pushes), story/picture-book (the agent draws its own
   SVG canvas plus Ken-Burns moves), general science explainers and product films
   (real footage, minimal type, voice carries the claim). Carries the genre grammar
-  (pacing, speech density, text budget per genre), the typography system, caption
+  (pacing, the narration standard, text budget per genre), the typography system, caption
   craft, local VoxCPM2 voiceover with transcript proof, BGM ducking, quality gates,
   delivery and the RSI loop. Triggers: 做个视频, 动画, 讲解视频, 公式动画, 数学动画,
   软件演示, 录屏, 故事动画, 绘本动画, 科普视频, 产品视频, 宣传片, 字幕, 配音, 成片,
@@ -36,7 +36,7 @@ line 900 of a file you skimmed.
 |---|---|---|
 | always | this file | ~250 lines |
 | after routing | `workflows/<line>.md` -- the procedure for that line | 120-240 |
-| before writing any script | `references/genre-grammar.md` -- length, density, text budget, structure per genre | ~120 |
+| before writing any script | `references/genre-grammar.md` -- the narration standard, length, text budget, structure per genre | ~200 |
 | before touching type/captions | `aesthetics/typography.md` + `aesthetics/subtitle.md` | 2 x ~100 |
 | before touching motion/colour | `aesthetics/motion.md`, `aesthetics/color.md`, `aesthetics/composition.md` | pick what you need |
 | when the job has voice | `references/voice.md` | ~96 |
@@ -91,9 +91,13 @@ These are not style advice. Each one is the residue of a rejected film.
   says nothing. If it is on screen, the current sentence needs it.
 - **Silence is scheduled, not left over.** `[[hold 2.4]]` in a script reserves
   2.4 s with no cue: `work/build.py` makes it a slot with no SRT line and no beat.
-  Put one (1.5-3 s, longer after a surprise) after every definition, theorem,
-  worked conclusion and product reveal. Target speech density ~45% for teaching
-  genres (build flags >72%); a 95% scene is a podcast playing over pictures.
+  Author the silence -- put it where the viewer has something to look at: after a
+  definition, while a construction is drawn, once a conclusion lands. There is no
+  density quota and no per-hold length to hit (`references/genre-grammar.md` owns
+  the narration standard); what counts as failure is a scene that is a podcast
+  playing over pictures, and its mirror image -- a body packed cue-against-cue at
+  the minimum gap with every leftover second banked as dead air after the picture
+  stopped moving. Silence belongs inside the act.
 - **Never buy silence by simplifying the domain animation.** The cure for "too
   fast" is less talk and longer holds -- never fewer steps, never a static frame
   in place of a construction. In a math film the derivation is still fully drawn;
@@ -167,20 +171,23 @@ These are not style advice. Each one is the residue of a rejected film.
 ## 4. The six lines and what each one owes
 
 Full table with evidence in `references/genre-grammar.md`; the procedure per line
-is the workflow doc. Numbers below are the ones that decide whether a draft is
-usable.
+is the workflow doc. Speech density is deliberately *not* a column here: it is a
+diagnostic `work/build.py` prints afterwards, never a target a draft is written to
+(the numbers that used to sit in this column are what produced caption-track
+narration with dead tails). What decides whether a draft is usable is whether a
+viewer of the frame can follow the step and knows what was concluded.
 
-| line | length | speech density | text on screen | motion floor |
+| line | length | voice | text on screen | motion floor |
 |---|---|---|---|---|
-| math-animation | 8-20 min/ep | ~40-50% | formula + one annotation | full derivation, camera pushes, constructed motion |
-| academic | 10-25 min | ~45-55% | one claim + one figure | figure builds, zoom to the part under discussion |
-| software-demo | 3-10 min | ~50-60% | keybinding / one label | live capture + deliberate camera push |
-| story | 3-8 min | ~35-45% | <=8 words at a time | Ken-Burns, page turns, parallax |
-| explainer | 5-12 min | ~40-50% | one concept per scene | drawn diagram, reveal by stage |
-| product | 15-60 s | ~60-70% | <=6 words total | real product footage, motion follows use |
+| math-animation | 8-20 min/ep | only why each step is legal; stops while the construction moves | formula + one annotation | full derivation, camera pushes, constructed motion |
+| academic | 10-25 min | the paper's own structure supplies the pauses | one claim + one figure | figure builds, zoom to the part under discussion |
+| software-demo | 3-10 min | most speech of any line -- the eye is already on the pointer | keybinding / one label | live capture + deliberate camera push |
+| story | 3-8 min | least of any line -- the page must not be duplicated | one short line at a time | Ken-Burns, page turns, parallax |
+| explainer | 5-12 min | one concept at a time, named once | one concept per scene | drawn diagram, reveal by stage |
+| product | 15-60 s | the only text channel, so the busiest | product name + one claim | real product footage, motion follows use |
 
 Two numbers behind the teaching rows (evidence and the full per-genre tables
-live in `references/genre-grammar.md`, which owns genre numbers): MOOC
+live in `references/genre-grammar.md`, which owns the narration standard): MOOC
 engagement peaks at ~6 min, so a 40-min lecture must be *chaptered* into 6-10
 min arcs; and Khan-style hand-construction holds attention roughly 1.5-2x a
 talking slide. Product films: show the product inside the first 2 s.

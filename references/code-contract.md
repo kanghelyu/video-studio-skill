@@ -296,10 +296,9 @@ from vslib import Cue, parse_srt, write_srt
 cues = parse_srt("narration.srt")   # [Cue(index, start, end, text)]
 write_srt(cues, "out.srt")
 ```
-Cue constraints: dwell ∈ [0.6, 7.0]s (cards containing formulas ≤ 9.0s), gap
-≥ 0.4s between adjacent cues (or fully continuous), no overlap.
-Chinese ≤ 9 characters/second, Latin ≤ 17 characters/second.
-(`aesthetics/subtitle.md` §2 is the spec owner and holds the measured reasons.)
+Cue timing constraints (dwell, gap, reading rate, overlap) are owned by
+`aesthetics/subtitle.md` §2 and enforced by `core/subgate.py`; their numbers
+are deliberately not re-tabulated here.
 
 ## 9. Commands and probing
 

@@ -115,7 +115,8 @@ it with `--freeze-last`, and **never** let the audio outrun the picture (the vie
 
 - Technical terms (menu names, shortcuts) use the `code` role (monospace font)
 - Shortcuts use one uniform format: `Ctrl+Shift+P` (capitalized initials, no spaces around the plus)
-- The voiceover states what is about to happen **0.15s before** the action, and the result 0.5s after it completes
+- The voiceover cues the action just before it happens and confirms the result just
+  after it completes; slow down a beat only when the target is small
 - **Never** narrate at length while the action is in progress (it buries the understanding of the operation itself)
 
 ---
@@ -136,10 +137,10 @@ it with `--freeze-last`, and **never** let the audio outrun the picture (the vie
 
 ## 4. Voiceover and subtitles
 
-Voice timing (0.15 s ahead / 0.5 s behind, never narrating over the action) and
-the subtitle exceptions (the `code` role for technical terms, the one uniform
-`Ctrl+Shift+P` shortcut format) are specified once in §2.4. The subtitle spec
-otherwise follows `aesthetics/subtitle.md`.
+Voice timing (cue just before the action, confirm just after, never narrating over
+the action) and the subtitle exceptions (the `code` role for technical terms, the
+one uniform `Ctrl+Shift+P` shortcut format) are specified once in §2.4. The
+subtitle spec otherwise follows `aesthetics/subtitle.md`.
 
 ---
 
@@ -166,4 +167,4 @@ otherwise follows `aesthetics/subtitle.md`.
 | UI too small to read | Zoom into the region instead of scaling the whole frame down |
 | Privacy captured on screen | Clean up before recording, mosaic it in post |
 | Subtitles cover the UI's bottom bar | **Place the window correctly before talking about subtitles**: `place`'s bottom edge must stop above y=820 (design pixels); the subtitle band y 820..1020 belongs to the desktop. Measured: calc-demo placed the calculator at `[120,70,1500,860]`, so the window's bottom edge 930 sat right on the subtitle band, and the cue `依次敲 12、乘、8、等号` ("press 12, times, 8, equals in turn") smeared the 1/2/3 and = keys — on the demo line the protagonist is the key being operated, and it must not be covered by a subtitle. Change to `[120,70,1500,750]` and re-record one take (16s, a one-minute cost). A backing plate is only a remedy, not a fix |
-| Action and voiceover out of sync | Voiceover 0.15s ahead, result 0.5s behind |
+| Action and voiceover out of sync | Cue just before the action, confirm just after |

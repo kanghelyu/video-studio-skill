@@ -46,11 +46,11 @@ no demonstration.
 
 ## 3. Length and shape
 
-| cut | length | scenes |
-|---|---|---|
-| spot | 15-30 s | 4-7 |
-| launch film | 45-90 s | 8-14 |
-| long-form product page | 90-120 s | 12-18 |
+| cut | length |
+|---|---|
+| spot | 15-30 s |
+| launch film | 45-90 s |
+| long-form product page | 90-120 s |
 
 Every second past 30 must add a **new demonstration**, not a new adjective.
 
@@ -69,7 +69,8 @@ breaking.
 
 ## 4. Text budget
 
-- **<=6 words on screen for the whole film**, product name included.
+- **Typically the product name and one claim**, nothing else, for the whole film.
+  A frame that needs a paragraph is a slide, and a slide is not a product film.
 - One label per demonstration, if any ("one tap", "40 ms"), and it must be the
   thing the voice is saying at that instant.
 - No bullet lists, no feature grids, no spec tables, no paragraph.
@@ -98,10 +99,11 @@ text. If the voice can be shorter, cut the voice; do not cut the demonstration.
 
 ## 6. Voice
 
-Speech density 0.60-0.70 -- the highest of any line, because the picture is busy
-with the product. That does **not** license a wall of speech: every cue still
-gets a hole after it (0.8-1.5 s), and the last demonstration gets 2 s of silence
-before the name.
+A product film carries more speech than the other lines for one reason: the eye is
+already following the pointer, so the voice is not the only channel. How much is
+judgment, not a band -- `references/genre-grammar.md` owns the narration standard.
+That does **not** license a wall of speech: leave air after a cue, and the last
+demonstration gets a beat of silence to land.
 
 - The voice says what the viewer gets, never what the picture looks like.
 - Numbers only when they are the claim ("40 ms", "half the steps"), and the same

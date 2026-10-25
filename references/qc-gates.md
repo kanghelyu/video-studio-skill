@@ -180,11 +180,17 @@ evidence. The per-rule tally is printed at the end of every run:
 
 ## Gate N — narration coverage (`core/textgate.py`)
 
-The picture may not make an argument the voice never makes, and it may not make
-it *before* the voice gets there.  The gate samples every scene on a 1 s grid,
-records when each string is actually pasted onto the frame, and compares that
-against the cue windows (the measured `work/narration_cues.json` when it exists,
-the written `.srt` otherwise):
+The gate exists to catch a frame that presents a claim the viewer cannot read
+off the screen without the voice — off-screen mathematics, and conclusions
+stated ahead of their cue.  It is **not** a coverage requirement: the honest
+way to satisfy it is to delete off-spine sentences from the frame in the first
+place — a film is not obliged to typeset everything, and what is not on the
+spine should not be on the canvas either.  Padding a cue, or writing a cue that
+merely restates what the frame shows, to make this gate go quiet is the defect;
+it must never be the fix.  The gate samples every scene
+on a 1 s grid, records when each string is actually pasted onto the frame, and
+compares that against the cue windows (the measured
+`work/narration_cues.json` when it exists, the written `.srt` otherwise):
 
 | verdict | meaning |
 |---|---|
@@ -208,8 +214,11 @@ cue happens to reuse that word.  On attention-heads that produced a false
 "premature" on a film whose ordering is fine, so it prints as `!` and a human
 decides.
 
-A scene that legitimately carries a table cell instantiating an already-narrated
-claim declares it: `UNNARRATED = ["全 0 是 0.2，全 1 是 0.8"]`.  The exemption is
+Where a typeset string is deliberately un-narrated — a table cell, a nameplate,
+a citation, a formula the eye is meant to read in silence — register it in the
+scene module's `UNNARRATED` list, the engine's own sanctioned exemption
+mechanism (`core/preflight.py`):
+`UNNARRATED = ["全 0 是 0.2，全 1 是 0.8"]`.  The exemption is
 per-string and reviewable; the gate itself is never loosened.
 
 Known blind spot (measured): the story line bakes its lettering into the SVG

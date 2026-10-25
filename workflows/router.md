@@ -55,7 +55,7 @@ Real requests are often mixed. Pick the primary line by **majority of runtime**;
 | C + E | Software tutorial → primary C, concept segments via E |
 | D + E | Narrative science explainer → primary D, expository segments via E |
 | F + C | Product film whose demo is a screen → primary F, footage via C's capture; F's grammar (text budget, length) wins |
-| F + E | Product film with a "why it works" scene → primary F; the explainer scene keeps E's density, not F's |
+| F + E | Product film with a "why it works" scene → primary F; the explainer scene keeps E's narration grammar, not F's |
 
 **Mixing rules**
 
@@ -77,21 +77,28 @@ rest as inserts.
 
 If unspecified, use these defaults:
 
-| Type | Default duration | Scene count |
-|---|---|---|
-| Short explainer | 60–90s | 4–6 |
-| Standard explainer | 5–12 min | 8–14 |
-| Deep academic | 10–25 min | 16–26 |
-| Software demo | 3–10 min | 6–12 |
-| Story | 3–8 min | 10–18 |
-| Math episode | 8–20 min | 12–24 |
-| Product spot | 15–60 s | 4–8 |
+| Type | Default duration |
+|---|---|
+| Short explainer | 60–90s |
+| Standard explainer | 5–12 min |
+| Deep academic | 10–25 min |
+| Software demo | 3–10 min |
+| Story | 3–8 min |
+| Math episode | 8–20 min |
+| Product spot | 15–60 s |
+
+Scene count is not a default: it follows from the script, never the other way
+around.
 
 Genre lengths (and the MOOC evidence behind chaptering teaching lines into
-6–10 min arcs) are owned by `references/genre-grammar.md` per-genre "Length".
+6–10 min arcs), **and the narration standard itself** -- spine, conclusion, the
+four bans, and where silence goes -- are owned by `references/genre-grammar.md`.
 
-**Speech-rate conversion**: Chinese narration ≈ **4.6 characters/second** (baseline TTS speech_rate=0).
-Write the narration script first → derive the duration backwards with `vs plan --from-script`; **never fix a duration first and stuff content into it**. Then add `[[hold]]` slots and check the density `work/build.py` prints.
+**Speech-rate conversion**: write the narration script first → derive the duration
+backwards with `vs plan --from-script`; the measured speech-rate bands live in
+`references/voice.md`. **Never fix a duration first and stuff content into it.**
+Then place `[[hold]]` where the viewer has something to look at; the density
+column `work/build.py` prints is a diagnostic to read afterwards, not a target.
 
 ## 6. Output directory convention
 

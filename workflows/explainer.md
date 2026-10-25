@@ -38,11 +38,11 @@ If one sentence cannot hold it → split it into two videos.
 ```
 Hook     0–8s     Throw out a counter-intuitive question/fact (must be concrete, no "did you know")
 Promise  8–15s    Tell the viewer what they gain by watching to the end
-Body     15–85%   3–5 points, each point = claim + evidence + visualization
+Body     15–85%   As many points as the argument needs, usually few
 Close    last 10% Return to the claim and give one actionable sentence
 ```
 
-**Every point must have a visualization**; a narration-only passage is deleted or given a picture — no exceptions.
+**Each point the film makes must be visible** — a point with no picture is deleted, not narrated over. Do not pad the point count for coverage; coverage is not a goal (`references/genre-grammar.md`).
 
 ### 2.3 Choosing the visualization
 
@@ -66,23 +66,16 @@ Close    last 10% Return to the claim and give one actionable sentence
 
 ### 2.4 Text typesetting
 
-- ≤ 25 characters per frame (Chinese) / 55 characters (Latin)
+- No frame should need a paragraph; if you cannot say it in a breath, split it
 - Points are **short noun phrases**, never full sentences (the subtitles carry the sentences)
 - Title takes the `heading` role, body text the `body` role
 - Emphasized words take the `accent` role + a semantic color
 
 ### 2.5 Rhythm
 
-```
-Point 1  8–14s
-Point 2  8–14s
-...
-Inside each point:
-  0.0s  Title appears (ease_out 0.35s)
-  0.5s  Visualization builds (0.7s)
-  1.2s  Key annotations (stagger 0.12s)
-  rest  Stay still; let the viewer read
-```
+Give the points roughly even room; the one that carries the claim home may hold
+longer. Inside each point the order is fixed: the title, then what changes, then
+the consequence. After that, stay still and let the viewer read.
 
 **Static frames ≥ 1.5× the motion** (`aesthetics/motion.md` §2).
 
@@ -91,8 +84,7 @@ Inside each point:
 ## 3. Cover and chapter cards
 
 - Cover: title (display font size) + one subtitle line, occupying ≤ 40% of the frame
-- Chapter card: number (large, semantic color) + chapter name, held for 1.2s
-- ≤ 5 chapter cards for the whole film
+- Chapter card: number (large, semantic color) + chapter name, held long enough to read
 
 ---
 

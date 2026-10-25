@@ -90,9 +90,11 @@ f(x) &= (a+b)^2 \\
 
 ### 3.1 Outline → narration script
 
-1. Write the **narration script** first (`script.md`), not the visuals.
+1. Write the **narration script** first (`script.md`), not the visuals. The
+   narration standard -- spine, conclusion, the four bans, 讲人话 -- is owned by
+   `references/genre-grammar.md`; read it before the first cue.
    - One sentence = one semantic unit = one subtitle
-   - Chinese speech rate 4.6 characters/second; derive the duration backwards with `vs plan --from-script`
+   - Write the script, then derive its duration backwards with `vs plan --from-script`; never fix a duration and stuff content into it. Measured speech-rate bands live in `references/voice.md`
 2. Then assign the **visuals** for each semantic unit:
    - Which formula appears in this unit?
    - Which diagram goes with it (if any)?
@@ -107,9 +109,10 @@ frame.** Two laws that override the outline when they conflict with it:
   that means: if the argument needs four panels, all four are drawn in sequence
   -- the voice just stops talking over them.
 
-Speech density is measured by `work/build.py` (`speech` per scene; the hold
-mechanics and the 0.72 flag are owned by SKILL.md §3); this line targets
-0.45-0.55.
+`work/build.py` prints a `speech` column per scene. Treat it as a diagnostic
+after the fact: this line has no density target, and a scene is never re-cut to
+move the number. What the voice owes the viewer is the step and its conclusion
+(`references/genre-grammar.md`), not a share of the runtime.
 
 ### 3.2 Shot table (`storyboard.md`)
 
