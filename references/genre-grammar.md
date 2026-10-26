@@ -59,15 +59,28 @@ be a dozen characters; silence may sit in the middle of an act.
 
 ### Silence
 
-Three quantities move together: **speech**, **text on screen**, and the **motion
-floor** (what the picture does when nobody is talking). You cannot lower all
-three to make a film calm -- that produces a dead film. Calm comes from lowering
-speech and raising hold while motion stays at or above the floor.
+The default is **continuous narration**: cues follow one another at the engine's
+gap floor, and a scene ends about half a second after its last word -- the way
+the original engine scheduled films before any of this was written down
+(`start = max(event + LAG, previous tail + GAP)`). A viewer who is keeping up
+does not need a pause after every sentence, and low-information moments get none
+at all: after an attribution, after a card the eye has already read, at a
+transition -- the next cue starts straight away.
 
-Silence is authored and placed where the viewer has something to look at. It is
-not banked at the end of a scene to meet a quota. `work/build.py` prints a
-density figure per scene: read it as a **diagnostic after the fact**. It has no
-band to satisfy and no target; a scene must never be re-cut to move the number.
+Silence is the **exception**, granted when the eye genuinely has work: a
+construction being drawn leg by leg, a formula worth reading, a result that
+needs a moment to sink in. When granted it is short. Never bank silence at the
+end of a scene, never pad an opening: after the brand intro and the reference
+card the film goes straight into its first cue.
+
+How much, and where exactly: the agent's call, judged by one test -- would a
+viewer *use* this pause to read or watch something, or are they just waiting?
+Also keep the three quantities moving together: **speech**, **text on screen**,
+and the **motion floor**. You cannot lower all three to make a film calm -- that
+produces a dead film. Calm comes from lowering speech while motion stays at or
+above the floor. `work/build.py` prints a density figure per scene: read it as a
+**diagnostic after the fact**. It has no band to satisfy and no target; a scene
+must never be re-cut to move the number.
 
 ## math-animation
 
@@ -192,7 +205,7 @@ genre; more text is safe in none.
 ## Numbers that are not up for negotiation
 
 They do not live here. Caption budget (16 CJK / 37 Latin characters a line, at
-most 2 lines, dwell 0.6-7.0 s, gap >= 1.0 s): `aesthetics/subtitle.md`, enforced
+most 2 lines, dwell 0.6-7.0 s, flicker gap 0.4 s): `aesthetics/design.md` §Subtitles, enforced
 by `core/subgate.py`. Speech-rate bands and TTS take limits: `references/voice.md`.
 Timeline gates: `references/qc-gates.md`. Flash, contrast and safe areas:
 `references/standards.md`. Those are engine-enforced or incident-backed; argue

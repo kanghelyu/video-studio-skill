@@ -28,17 +28,16 @@ are, what order to do them in, and the laws that cost an incident.
 
 ## 0. Read this skill by map, never by dump
 
-You are expected to load ~2-4 documents per job, not all nineteen. Loading
+You are expected to load ~2-4 documents per job, not the whole tree. Loading
 everything is how an agent reads nothing: the constraint you needed ends up at
 line 900 of a file you skimmed.
 
 | when | read | budget |
 |---|---|---|
-| always | this file | ~250 lines |
+| always | this file | ~300 lines |
 | after routing | `workflows/<line>.md` -- the procedure for that line | 120-240 |
 | before writing any script | `references/genre-grammar.md` -- the narration standard, length, text budget, structure per genre | ~200 |
-| before touching type/captions | `aesthetics/typography.md` + `aesthetics/subtitle.md` | 2 x ~100 |
-| before touching motion/colour | `aesthetics/motion.md`, `aesthetics/color.md`, `aesthetics/composition.md` | pick what you need |
+| before touching how frames look | `aesthetics/design.md` (typography, colour, subtitles, composition, motion) | ~380 |
 | when the job has voice | `references/voice.md` | ~96 |
 | when a step fails or a number looks off | `references/qc-gates.md` (gates + measured failures), `references/standards.md` | on demand |
 | when writing scene code | `references/code-contract.md` (API), `references/pipeline.md` (steps) | on demand |
@@ -89,20 +88,22 @@ These are not style advice. Each one is the residue of a rejected film.
   explained, and the information richness lives in the *sequence*, not in the
   frame. Dense stills (six annotations at once early) are how a film feels busy and
   says nothing. If it is on screen, the current sentence needs it.
-- **Silence is scheduled, not left over.** `[[hold 2.4]]` in a script reserves
-  2.4 s with no cue: `work/build.py` makes it a slot with no SRT line and no beat.
-  Author the silence -- put it where the viewer has something to look at: after a
-  definition, while a construction is drawn, once a conclusion lands. There is no
-  density quota and no per-hold length to hit (`references/genre-grammar.md` owns
-  the narration standard); what counts as failure is a scene that is a podcast
-  playing over pictures, and its mirror image -- a body packed cue-against-cue at
-  the minimum gap with every leftover second banked as dead air after the picture
-  stopped moving. Silence belongs inside the act.
+- **Silence is the exception, not the rhythm.** The default is cues back-to-back
+  at the engine's gap floor and a scene tail of ~0.5 s -- the model the original
+  engine shipped with. Grant a hold (`[[hold 2.4]]` reserves 2.4 s with no cue
+  and no beat) only where the eye has work: a construction being drawn, a
+  formula worth reading, a result landing -- and keep it short. Low-information
+  moments get none: after the attribution, after the reference card, at
+  transitions, the next cue starts straight away. There is no density quota and
+  no per-hold length to hit (`references/genre-grammar.md` owns the narration
+  standard); the two failures are a podcast playing over pictures, and its
+  mirror image -- a film that stops to breathe where there is nothing to look at.
 - **Never buy silence by simplifying the domain animation.** The cure for "too
-  fast" is less talk and longer holds -- never fewer steps, never a static frame
-  in place of a construction. In a math film the derivation is still fully drawn;
-  in a product film the product is still really shown working. Cutting the craft
-  to make room for the voice is the failure this studio was built to fix.
+  fast" is less talk (and, rarely, a hold where the eye has work) -- never fewer
+  steps, never a static frame in place of a construction. In a math film the
+  derivation is still fully drawn; in a product film the product is still really
+  shown working. Cutting the craft to make room for the voice is the failure
+  this studio was built to fix.
 - **Motion has weight, in every line.** `motion.Track` with non-linear easing,
   staggered entrances, camera moves (`V.Cam`) where the line allows it. Linear
   movement and whole-block fades are forbidden. No static stretch over 6 s inside a
@@ -167,6 +168,26 @@ These are not style advice. Each one is the residue of a rejected film.
   `assets/brand/render_intro.py` (font + masters live beside it) -- never hand-edit
   the masters, rerender instead. `videogate` exempts the first 2 s from its
   black-frame rule for exactly this reason.
+
+### The timing model (engine truth, `core/timeline.py`)
+
+```
+start     = max(event + LAG, previous real tail + GAP)
+scene_end = max(observation_end, last real tail + HOLD)
+subtitle  = [start - SUB_PAD, real_tail + SUB_PAD]
+```
+
+| param | default | allowed | meaning |
+|---|---|---|---|
+| `LAG` | 0.30 | 0.20-0.80 | voice lags its animation beat |
+| `GAP` | 0.60 | >= 0.60 | hard anti-collision gap between sentences -- the default rhythm is back-to-back |
+| `HOLD` | 0.50 | 0.40-0.80 | silence after the last word of a scene |
+| `SUB_PAD` | 0.25 | 0.10-0.60 | subtitle lingers after the last word |
+
+`event` and `observation_end` are local to their scene and live in `spec.json`,
+not in the code, so the film can be re-timed without touching the drawing.
+Voice bounds are **measured**, not declared: `bounds.py` decodes each take and
+finds the first/last 10 ms frame above -38 dBFS sustained 40 ms.
 
 ## 4. The six lines and what each one owes
 

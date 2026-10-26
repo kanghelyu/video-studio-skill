@@ -1,23 +1,20 @@
 # Production line E · Knowledge explainer (general)
 
-> Core: **visual explanation of a concept**. Take this line when no exact formula typesetting, no real operation, and no character-driven narrative are needed.
-> This is the **default line** covering business, popular science, tutorials and concept explainers. A film whose job is to *sell* the thing goes to the product line (F); a film whose job is to teach using it stays here.
+> Core: **visual explanation of a concept** — no exact formula typesetting, no real operation, no character-driven narrative. This is the **default line** for business, popular science, tutorials and concept explainers; a film whose job is to *sell* the thing goes to F.
 
 ---
 
 ## 0. When to take this line
 
-- General science popularization, business intros, process explanations, concept explainers
-- No formulas (or only a few expressible in plain words), no software operation, no narrative
+General science popularization, business intros, process explanations, concept explainers; no formulas (or only a few expressible in plain words), no software operation, no narrative.
 
 ---
 
 ## 1. Dependencies
 
 ```bash
-vs doctor --workflow explainer
+vs doctor --workflow explainer   # Python venv / ffmpeg / TTS / BGM
 ```
-Python venv ✅ / ffmpeg ✅ / TTS ✅ / BGM ✅
 
 ---
 
@@ -25,13 +22,7 @@ Python venv ✅ / ffmpeg ✅ / TTS ✅ / BGM ✅
 
 ### 2.1 One claim
 
-**The whole film says exactly one thing.** Write this at the top of `brief.md`:
-
-```
-Claim: <one sentence — the single conclusion the viewer should remember after watching>
-```
-
-If one sentence cannot hold it → split it into two videos.
+**The whole film says exactly one thing.** At the top of `brief.md`: `Claim: <one sentence — the single conclusion the viewer should remember>`. If one sentence cannot hold it → split it into two videos.
 
 ### 2.2 Structure
 
@@ -57,34 +48,21 @@ Close    last 10% Return to the claim and give one actionable sentence
 | Orders of magnitude | Log scale bar + reference object |
 | Timeline | Horizontal axis + event points (≤6 points) |
 
-**Chart laws**
-- One chart, one message; at most 7 elements on the chart
-- Axes at alpha 60, tick label font size 28
-- Label only what is necessary; the narration carries the rest
-- Data uses semantic colors, **never rainbow**
-- Numbers get thousands separators, units get symbols
+Chart laws: one chart, one message, at most 7 elements; axes at alpha 60, tick labels 28; label only what is necessary — the narration carries the rest; semantic colours, **never rainbow**; thousands separators, unit symbols.
 
 ### 2.4 Text typesetting
 
-- No frame should need a paragraph; if you cannot say it in a breath, split it
-- Points are **short noun phrases**, never full sentences (the subtitles carry the sentences)
-- Title takes the `heading` role, body text the `body` role
-- Emphasized words take the `accent` role + a semantic color
+No frame should need a paragraph — if you cannot say it in a breath, split it. Points are **short noun phrases**, never full sentences (the subtitles carry the sentences). Title takes the `heading` role, body the `body` role, emphasized words `accent` + a semantic colour.
 
 ### 2.5 Rhythm
 
-Give the points roughly even room; the one that carries the claim home may hold
-longer. Inside each point the order is fixed: the title, then what changes, then
-the consequence. After that, stay still and let the viewer read.
-
-**Static frames ≥ 1.5× the motion** (`aesthetics/motion.md` §2).
+Give the points roughly even room; the one that carries the claim home may hold longer. Inside each point the order is fixed: the title, then what changes, then the consequence. After that, stay still and let the viewer read. **Static frames ≥ 1.5× the motion** (`aesthetics/design.md` §Motion).
 
 ---
 
 ## 3. Cover and chapter cards
 
-- Cover: title (display font size) + one subtitle line, occupying ≤ 40% of the frame
-- Chapter card: number (large, semantic color) + chapter name, held long enough to read
+Cover: title (display font size) + one subtitle line, ≤ 40% of the frame. Chapter card: number (large, semantic colour) + chapter name, held long enough to read.
 
 ---
 
@@ -93,9 +71,7 @@ the consequence. After that, stay still and let the viewer read.
 ```bash
 vs bgm --project <dir> --mood focus
 ```
-- Volume `-26dB`, voice `-14dB` (the voice must sit ≥12dB above the BGM)
-- A loop with a simple melody; songs containing vocals are forbidden
-- BGM never breaks at a scene cut (one continuous bed)
+Volume `-26dB`, voice `-14dB` (the voice sits ≥12dB above the BGM); a simple-melody loop, **no vocals**; one continuous bed — BGM never breaks at a scene cut.
 
 ---
 
