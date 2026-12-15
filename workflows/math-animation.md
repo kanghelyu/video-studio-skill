@@ -2,6 +2,13 @@
 
 > Core: **motion of real mathematical objects** — not formulas slapped onto the screen; the mathematical structure itself moves. Transforms first, fades second, every motion carries mathematical meaning.
 
+> **The animation is the mathematics** (owner standing order 2026-10-26: 必须要是真的动画，不能只是ppt).
+> Iteration is a point moving and a trace growing; a cobweb is drawn stroke by stroke; a parameter
+> sweep animates; an orbit accumulates; a set is folded, stretched or carved step by step. A scene
+> whose mathematical content would survive as a printed figure with text fades is a slide, not a
+> film, and is rejected. Every scene must be able to name its carrying motion: **what moves, along
+> what path, during which cue**. If the honest answer is "the labels fade in", rebuild the scene.
+
 ---
 
 ## 0. When to take this line
@@ -71,7 +78,9 @@ The dwell cap is 7.0s (9.0s for cards containing formulas), therefore:
 
 1. **One cue speaks one formula**; series, polynomials, and expressions with more than two operators are **split item by item into several cues**, and the picture grows at exactly the same rhythm (`scene_*(t, dur)` takes only proportions, so adding cues requires no animation changes).
 2. **The displayed formula belongs on screen; the voice never reads it** (SKILL.md §3: the screen carries the object, the voice the meaning). Measured: reading `x_{n+1}=x_n-\eta\nabla f` symbol by symbol takes 8.7s while the canvas already draws it at 92px — narration like "the gradient points uphill, so we step down" is the whole job. The cue that introduces a formula must have that formula on the canvas before the sentence starts (the beat is the cue start, so draw it in the previous beat or at `u(B,i,...)`), and no sentence may use a symbol the frame has not shown yet.
-3. **For films mixing Chinese and English, set the language from the whole script**: a pure-formula cue carries no Chinese-character clue, so per-cue `auto` classifies it as English, and a Chinese film suddenly says "4 over pi times …" mid-way. Check the spoken table with `vs say --report`; if what is read aloud is not in the film's language, this is the bug.
+3. **Formulas appear one at a time, each explained as it lands** — never a wall of typeset results waiting to be talked over (that is a slide, not a film). The reveal order is the explanation order: a formula enters at the beat its cue starts, the voice says what it does, and only then may the next one enter; a formula the film has finished with fades or retreats to make room. If the frame needs three formulas visible at once to make sense, the scene is carrying too many ideas — split the scene.
+   **Owner verdict 2026-10-26 (ep1 exponent-law frame):** a formula must not enter dark and linger dim — it appears at its cue's beat already at **full brightness** (讲一个亮一个, light each one as it is spoken). A multi-row explanation splits so each row lights on its own cue; and a card that needs reading gets a hold, not a rushed cue.
+4. **For films mixing Chinese and English, set the language from the whole script**: a pure-formula cue carries no Chinese-character clue, so per-cue `auto` classifies it as English, and a Chinese film suddenly says "4 over pi times …" mid-way. Check the spoken table with `vs say --report`; if what is read aloud is not in the film's language, this is the bug. (The owner's standing order since 2026-10-26: this series is narrated entirely in English, so the script is English-only.)
 4. A cue that reads too slowly (below 2.0 characters/second) is a **bad track**: re-recorded automatically, keeping the fastest take; only if the redo is still slow is the script too long — split per items 1/2.
 
 ### 2.8 Silence on this line
